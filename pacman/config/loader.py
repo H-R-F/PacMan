@@ -1,5 +1,5 @@
 """
-Responsibility (aelmeski): 
+Responsibility(aelmeski):
 - Read JSON configuration files supporting line comments ('#' and '//').
 - Validate required game parameters and level dimensions.
 - Clamp invalid values to safe defaults with clear warning messages.
@@ -35,16 +35,16 @@ DEFAULT_LEVELS: list[tuple[int, int]] = [
 ]
 
 LIMITS: dict[str, tuple[int, int]] = {
-    "lives": (1, 9),
+    "lives": (1, 5),
     "pacgum": (0, 10000),
-    "level_max_time": (10, 999),
+    "level_max_time": (60, 600),
     "points_per_pacgum": (1, 100),
     "points_per_super_pacgum": (1, 1000),
     "points_per_ghost": (1, 1000),
     "seed": (0, 4294967295),
-    "width": (5, 45),
-    "height": (5, 35),
-    "levels": (10, 50),
+    "width": (15, 33),
+    "height": (11, 25),
+    "levels": (10, 10)
 }
 
 KNOWN_KEYS: tuple[str, ...] = (
