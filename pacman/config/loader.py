@@ -1,13 +1,19 @@
 """
 Responsibility(aelmeski):
-- Read JSON configuration files supporting line comments ('#' and '//').
-- Validate required game parameters and level dimensions.
-- Clamp invalid values to safe defaults with clear warning messages.
-- Never raise unhandled exceptions or show tracebacks to the user.
+- Read JSON configuration files supporting line comments ('#' and '//')
+- Validate required game parameters and level dimensions
+- Clamp invalid values to safe defaults with clear warning messages
+- Never raise unhandled exceptions or show tracebacks to the user
 """
 
 import json
 from typing import Any
+
+ALLOWED_FILE_CHARS: str = (
+    "abcdefghijklmnopqrstuvwxyz"
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    "0123456789._-"
+)
 
 DEFAULT_INTS: dict[str, int] = {
     "lives": 3,
@@ -36,12 +42,12 @@ DEFAULT_LEVELS: list[tuple[int, int]] = [
 
 LIMITS: dict[str, tuple[int, int]] = {
     "lives": (1, 5),
-    "pacgum": (0, 10000),
-    "level_max_time": (60, 600),
+    "pacgum": (0, 42),
+    "level_max_time": (60, 300),
     "points_per_pacgum": (1, 100),
-    "points_per_super_pacgum": (1, 1000),
+    "points_per_super_pacgum": (1, 500),
     "points_per_ghost": (1, 1000),
-    "seed": (0, 4294967295),
+    "seed": (1, 2147483647),
     "width": (15, 33),
     "height": (11, 25),
     "levels": (10, 10)
@@ -61,7 +67,7 @@ KNOWN_KEYS: tuple[str, ...] = (
 
 
 class LevelConfig:
-    """Store validated width and height for one level."""
+    """Store validated width and height for one level"""
 
     def __init__(self, width: int, height: int) -> None:
         """Initialize a level's dimensions."""
@@ -70,7 +76,7 @@ class LevelConfig:
 
 
 class GameConfig:
-    """Store all validated game configuration settings."""
+    """Store all validated game configuration settings"""
 
     def __init__(
         self,
@@ -84,7 +90,7 @@ class GameConfig:
         highscore_filename: str,
         levels: list[LevelConfig],
     ) -> None:
-        """Initialize all game settings."""
+        """Initialize all game settings"""
         self.lives: int = lives
         self.pacgum: int = pacgum
         self.points_per_pacgum: int = points_per_pacgum
@@ -97,21 +103,21 @@ class GameConfig:
 
 
 class ConfigLoader:
-    """Parse and validate JSON configuration files with safe defaults."""
+    """Parse and validate JSON configuration files with safe defaults"""
 
     def warn(self, message: str) -> None:
-        """Print a non-fatal configuration warning to the user."""
+        """Print a non-fatal configuration warning to the user"""
         print(f"[CONFIG] Warning: {message}")
 
     def default_levels(self) -> list[LevelConfig]:
-        """Build the default list of LevelConfig objects."""
+        """Build the default list of LevelConfig objects"""
         levels: list[LevelConfig] = []
         for width, height in DEFAULT_LEVELS:
             levels.append(LevelConfig(width, height))
         return levels
 
     def default_config(self) -> GameConfig:
-        """Return a GameConfig filled with safe default values."""
+        """Return a GameConfig filled with safe default values"""
         return GameConfig(
             lives=DEFAULT_INTS["lives"],
             pacgum=DEFAULT_INTS["pacgum"],
@@ -124,164 +130,119 @@ class ConfigLoader:
             levels=self.default_levels(),
         )
 
-    def read_text(self, path: str) -> str | None:
-        """Read the config file as UTF-8 text; return None on failure."""
+    def read_file(self, path: str) -> str | None:
+        """Read the config file as UTF-8 text; return None on failure"""
         try:
             with open(path, "r", encoding="utf-8") as file:
                 return file.read()
         except FileNotFoundError:
             self.warn("Config file not found.")
-        except OSError as error:
-            self.warn(f"Could not read config file: {error}")
         except UnicodeDecodeError:
             self.warn("Config file is not valid UTF-8.")
+        except (OSError, ValueError) as error:
+            self.warn(f"Could not read config file: {error}")
         return None
 
-    def blank_comments(self, text: str) -> str:
-        """Replace full-line '#' and '//' comments with spaces."""
-        lines: list[str] = []
-        for line in text.splitlines(keepends=True):
-            content = line.rstrip("\r\n")
-            newline = line[len(content):]
-            stripped = content.lstrip()
-            if stripped.startswith("#") or stripped.startswith("//"):
-                lines.append(" " * len(content) + newline)
-            else:
-                lines.append(line)
-        return "".join(lines)
+    def skip_comments(self, text: str) -> str:
+        """Replace full-line '#' comments with empty lines"""
+        lines = text.splitlines()
+        for i in range(len(lines)):
+            if lines[i].lstrip().startswith("#"):
+                lines[i] = ""
+        return "\n".join(lines)
 
     def parse(self, text: str) -> dict[str, Any] | None:
-        """Parse JSON text and return it as a dict, or None if invalid."""
+        """Parse JSON text and return it as a dict, or None if invalid"""
         try:
             result = json.loads(text)
         except json.JSONDecodeError as error:
-            self.warn(
-                f"Invalid JSON at line {error.lineno}, "
-                f"column {error.colno}: {error.msg}"
-            )
+            self.warn(f"Invalid JSON at line {error.lineno}, column {error.colno}: {error.msg}")
             return None
         if not isinstance(result, dict):
             self.warn("Top level must be an object { }.")
             return None
         return result
 
-    def read_setting(
-        self,
-        raw: dict[str, Any],
-        key: str,
-        low: int,
-        high: int,
-        default: int,
-    ) -> int:
-        """Return raw[key] validated as an int clamped to [low, high]."""
-        if key not in raw:
-            self.warn(f"'{key}' is missing; using default {default}")
+    def read_setting(self, raw: dict[str, Any], key: str, low: int, high: int, default: int) -> int:
+        """Return raw[key] if it is an int in [low, high], else default"""
+        value = raw.get(key)
+        if not isinstance(value, int) or isinstance(value, bool):
+            self.warn(f"'{key}' is missing or not an int; using default {default}")
             return default
-        value = raw[key]
-        if isinstance(value, bool) or not isinstance(value, int):
-            self.warn(
-                f"{key} = {value!r} is not a valid int; "
-                f"using default {default}"
-            )
+        if value < low or value > high:
+            self.warn(f"'{key}' = {value} is out of range [{low}, {high}]; using default {default}")
             return default
-        if value < low:
-            self.warn(
-                f"{key} = {value} is below the minimum {low}; using {low}"
-            )
-            return low
-        if value > high:
-            self.warn(
-                f"{key} = {value} is above the maximum {high}; using {high}"
-            )
-            return high
         return value
 
-    def read_filename(
-        self, raw: dict[str, Any], key: str, default: str
-    ) -> str:
-        """Return a safe plain file name without folders or control chars."""
-        if key not in raw:
-            self.warn(f"'{key}' is missing; using default {default!r}")
+    def read_filename(self, raw: dict[str, Any], key: str, default: str) -> str:
+        """Return a valid filename using a strict character allowlist"""
+        value = raw.get(key)
+        if not isinstance(value, str):
+            self.warn(f"'{key}' is missing or invalid; using default {default!r}")
             return default
-        value = raw[key]
-        if not isinstance(value, str) or not value.strip():
-            self.warn(
-                f"{key} = {value!r} is not a valid file name; "
-                f"using default {default!r}"
-            )
-            return default
+
         cleaned = value.strip()
-        if cleaned in (".", "..") or len(cleaned) > 100:
-            self.warn(
-                f"{key} = {value!r} is not a valid file name; "
-                f"using default {default!r}"
-            )
+        if not cleaned or cleaned in (".", ".."):
+            self.warn(f"Invalid filename for '{key}'; using default {default!r}")
             return default
+
+        if len(cleaned) > 100:
+            self.warn("to long for a name of a file")
+            return default
+
         for char in cleaned:
-            if char == "/" or char == "\\" or ord(char) < 32:
-                self.warn(
-                    f"{key} = {value!r} must be a plain file name "
-                    f"(no folders); using default {default!r}"
-                )
+            if char not in ALLOWED_FILE_CHARS:
+                self.warn(f"Invalid filename for '{key}'; using default {default!r}")
                 return default
         return cleaned
 
     def read_levels(self, raw_list: Any) -> list[LevelConfig]:
-        """Validate 'levels' and return a list of LevelConfig objects."""
+        """Validate levels and return a list of LevelConfig"""
         defaults = self.default_levels()
-        min_levels, max_levels = LIMITS["levels"]
         w_low, w_high = LIMITS["width"]
         h_low, h_high = LIMITS["height"]
+        min_levels, max_levels = LIMITS["levels"]
 
-        if not isinstance(raw_list, list) or not raw_list:
-            self.warn(
-                "'levels' is missing or is not a non-empty list; "
-                "using the default levels"
-            )
+        if not isinstance(raw_list, list) or len(raw_list) == 0:
+            self.warn("'levels' is missing or invalid; using defaults")
             return defaults
 
         if len(raw_list) > max_levels:
-            self.warn(
-                f"{len(raw_list)} levels given; "
-                f"using only the first {max_levels}"
-            )
+            self.warn(f"Too many levels; keeping only the first {max_levels}")
             raw_list = raw_list[:max_levels]
 
         levels: list[LevelConfig] = []
-        for index, entry in enumerate(raw_list):
-            fallback = defaults[min(index, len(defaults) - 1)]
+        for i in range(len(raw_list)):
+            if i < len(defaults):
+                fallback = defaults[i]
+            else:
+                fallback = defaults[len(defaults) - 1]
+
+            entry = raw_list[i]
             if not isinstance(entry, dict):
-                self.warn(
-                    f"level {index + 1} is not an object; "
-                    "using its default size"
-                )
+                self.warn(f"Level {i + 1} is invalid; using default")
                 levels.append(fallback)
-                continue
-            width = self.read_setting(
-                entry, "width", w_low, w_high, fallback.width
-            )
-            height = self.read_setting(
-                entry, "height", h_low, h_high, fallback.height
-            )
-            levels.append(LevelConfig(width, height))
+            else:
+                width = self.read_setting(entry, "width", w_low, w_high, fallback.width)
+                height = self.read_setting(entry, "height", h_low, h_high, fallback.height)
+                levels.append(LevelConfig(width, height))
 
         if len(levels) < min_levels:
-            self.warn(
-                f"only {len(levels)} levels given, at least {min_levels} "
-                "are needed; adding default levels"
-            )
-            while len(levels) < min_levels:
-                idx = min(len(levels), len(defaults) - 1)
-                levels.append(defaults[idx])
+            self.warn(f"At least {min_levels} levels required; adding defaults")
+            for i in range(len(levels), min_levels):
+                if i < len(defaults):
+                    levels.append(defaults[i])
+                else:
+                    levels.append(defaults[len(defaults) - 1])
         return levels
 
     def load_config(self, path: str) -> GameConfig:
-        """Load the config file and always return a valid GameConfig."""
-        text = self.read_text(path)
+        """Load the config file and always return a valid GameConfig"""
+        text = self.read_file(path)
         if text is None:
             return self.default_config()
 
-        raw = self.parse(self.blank_comments(text))
+        raw = self.parse(self.skip_comments(text))
         if raw is None:
             return self.default_config()
 
@@ -292,13 +253,9 @@ class ConfigLoader:
         values: dict[str, int] = {}
         for key in DEFAULT_INTS:
             low, high = LIMITS[key]
-            values[key] = self.read_setting(
-                raw, key, low, high, DEFAULT_INTS[key]
-            )
+            values[key] = self.read_setting(raw, key, low, high, DEFAULT_INTS[key])
 
-        filename = self.read_filename(
-            raw, "highscore_filename", DEFAULT_FILENAME
-        )
+        filename = self.read_filename(raw, "highscore_filename", DEFAULT_FILENAME)
         levels = self.read_levels(raw.get("levels"))
 
         return GameConfig(
