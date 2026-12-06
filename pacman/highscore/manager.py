@@ -2,9 +2,9 @@
 Responsibility (aelmeski):
 - Load highscores from a text file on disk at startup and save updates.
 - Maintain and sort Top 10 scores in descending order.
-- Validate player names (max 10 chars, alphanumeric and spaces only).
-- Validate scores (strictly non-negative integers).
-- Stay robust against missing, corrupted, or permission-locked files.
+- Validate player names (1 to 10 chars, alphanumeric and spaces only).
+- Validate scores (non-negative integers, rejecting booleans).
+- Never raise unhandled exceptions or show tracebacks to the user.
 """
 
 from typing import Any
@@ -30,7 +30,7 @@ class ScoreEntry:
 
 
 class HighscoreManager:
-    """Load, validate, sort, and persist Top 10 highscores in a text file."""
+    """Load, validate, sort, and persist Top 10 highscores."""
 
     def __init__(self, filename: str) -> None:
         """Initialize the manager and load existing scores from disk."""
@@ -39,11 +39,11 @@ class HighscoreManager:
         self.load()
 
     def warn(self, message: str) -> None:
-        """Print a non-fatal highscore warning to the console."""
+        """Print a non-fatal highscore warning to the user."""
         print(f"[HIGHSCORE] Warning: {message}")
 
     def validate_name(self, value: Any) -> str | None:
-        """Return a trimmed valid name (1..10 alnum/space chars) or None."""
+        """Return a trimmed valid name (1..10 allowed chars) or None."""
         if not isinstance(value, str):
             return None
         cleaned = value.strip()
@@ -63,10 +63,11 @@ class HighscoreManager:
         return value
 
     def parse_line(self, line: str, line_num: int) -> ScoreEntry | None:
-        """Parse one 'name:score' line into a ScoreEntry, or return None."""
+        """Parse one 'name:score' line into a ScoreEntry, or None."""
         if line.count(DELIMITER) != 1:
             self.warn(
-                f"Line {line_num} has invalid format; expected 'name:score'."
+                f"Line {line_num} has invalid format; "
+                "expected 'name:score'."
             )
             return None
 
@@ -75,7 +76,9 @@ class HighscoreManager:
         score_text = raw_score.strip()
 
         if name is None or not score_text:
-            self.warn(f"Line {line_num} has invalid name or score; skipped.")
+            self.warn(
+                f"Line {line_num} has invalid name or score; skipped."
+            )
             return None
 
         for char in score_text:
@@ -102,38 +105,36 @@ class HighscoreManager:
                 lines = file.readlines()
         except FileNotFoundError:
             return []
-        except OSError as error:
-            self.warn(f"Could not read highscore file: {error}")
-            return []
         except UnicodeDecodeError:
             self.warn("Highscore file is not valid UTF-8.")
             return []
+        except (OSError, ValueError) as error:
+            self.warn(f"Could not read highscore file: {error}")
+            return []
 
-        line_num = 1
-        for raw_line in lines:
-            stripped = raw_line.strip()
+        for i in range(len(lines)):
+            stripped = lines[i].strip()
             if stripped:
-                entry = self.parse_line(stripped, line_num)
+                entry = self.parse_line(stripped, i + 1)
                 if entry is not None:
                     self.entries.append(entry)
-            line_num += 1
 
         self.sort_and_trim()
         return self.get_top_scores()
 
     def save(self) -> bool:
-        """Write the current Top 10 entries to disk as 'name:score' lines."""
+        """Write the current Top 10 entries to disk as 'name:score'."""
         try:
             with open(self.filename, "w", encoding="utf-8") as file:
                 for entry in self.entries:
                     file.write(f"{entry.name}{DELIMITER}{entry.score}\n")
-        except OSError as error:
+        except (OSError, ValueError) as error:
             self.warn(f"Could not save highscore file: {error}")
             return False
         return True
 
     def get_top_scores(self) -> list[ScoreEntry]:
-        """Return a copy of the Top 10 scores so callers cannot mutate it."""
+        """Return a copy of the Top 10 scores to prevent mutation."""
         return list(self.entries)
 
     def is_high_score(self, score: Any) -> bool:
@@ -143,17 +144,18 @@ class HighscoreManager:
             return False
         if len(self.entries) < MAX_ENTRIES:
             return True
-        return valid_score > self.entries[-1].score
+        last = len(self.entries) - 1
+        return valid_score > self.entries[last].score
 
     def add_score(self, name: Any, score: Any) -> bool:
         """Validate, insert, sort, trim, and persist a qualifying score."""
         valid_name = self.validate_name(name)
         if valid_name is None:
-            self.warn(f"Invalid player name: {name}")
+            self.warn(f"Invalid player name: {name!r}")
             return False
         valid_score = self.validate_score(score)
         if valid_score is None:
-            self.warn(f"Invalid score value: {score}")
+            self.warn(f"Invalid score value: {score!r}")
             return False
         if not self.is_high_score(valid_score):
             return False
