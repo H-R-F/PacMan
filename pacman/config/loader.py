@@ -1,6 +1,6 @@
 """
 Responsibility(aelmeski):
-- Read JSON configuration files supporting line comments ('#' and '//')
+- Read JSON configuration files supporting line comments ('#')
 - Validate required game parameters and level dimensions
 - Clamp invalid values to safe defaults with clear warning messages
 - Never raise unhandled exceptions or show tracebacks to the user

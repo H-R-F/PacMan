@@ -14,3 +14,16 @@ Responsibility:
 Assigned Developer:
 - P2
 """
+import sys
+import pygame
+i = 0
+pygame.init()
+
+screen = pygame.display.set_mode((800, 400))
+
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            exit()
+    pygame.display.update()
