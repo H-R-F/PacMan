@@ -14,16 +14,25 @@ Responsibility:
 Assigned Developer:
 - P2
 """
-import sys
+
 import pygame
-i = 0
+
 pygame.init()
 
-screen = pygame.display.set_mode((800, 400))
+icon = pygame.image.load(
+    "/home/ayoub/PacMan/pacman/assets/icons/pac_man_icon.png"
+)
+pygame.display.set_icon(icon)
+pygame.display.set_caption("PacMan")
+
+screen = pygame.display.set_mode((420, 500))
+backround_surface = pygame.image.load("/home/ayoub/PacMan/pacman/assets/backgrounds/PacMan Menu.png")
+
 
 while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             exit()
+    screen.blit(backround_surface,(0,0))
     pygame.display.update()
