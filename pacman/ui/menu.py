@@ -42,6 +42,9 @@ clock = pygame.time.Clock()
 font = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Bold.ttf", int(36 * SCALE))
 font_trailer = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Regular.ttf", 12)
 
+raw_sub_background = pygame.image.load("/home/ayoub/PacMan/pacman/assets/backgrounds/Background.png")
+sub_background = pygame.transform.smoothscale(raw_sub_background, (WIDTH, HEIGHT))
+
 LIGHT_GRAY = (200, 200, 200)
 
 play_text = font.render("Start Game", True, "WHITE")
@@ -59,63 +62,142 @@ quit_rect = quit_text.get_rect(center=(WIDTH // 2, int(760 * SCALE)))
 manual_text = font_trailer.render("UP/DOWN: Navigate   |   ENTER: Select   |   ESC: Quit", True, LIGHT_GRAY)
 manual_rect = manual_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
-selected_option = "Start Game"
 
-while True:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            exit()
+def show_main_menu(screen, clock):
+    selected_option = "Start Game"
 
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_DOWN:
-                if selected_option == "Start Game":
-                    selected_option = "View Highscores"
-                elif selected_option == "View Highscores":
-                    selected_option = "Instructions"
-                elif selected_option == "Instructions":
-                    selected_option = "Exit"
-                elif selected_option == "Exit":
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "Exit"
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_DOWN:
+                    if selected_option == "Start Game":
+                        selected_option = "View Highscores"
+                    elif selected_option == "View Highscores":
+                        selected_option = "Instructions"
+                    elif selected_option == "Instructions":
+                        selected_option = "Exit"
+                    elif selected_option == "Exit":
+                        selected_option = "Start Game"
+                elif event.key == pygame.K_UP:
+                    if selected_option == "Start Game":
+                        selected_option = "Exit"
+                    elif selected_option == "View Highscores":
+                        selected_option = "Start Game"
+                    elif selected_option == "Instructions":
+                        selected_option = "View Highscores"
+                    elif selected_option == "Exit":
+                        selected_option = "Instructions"
+                elif event.key == pygame.K_RETURN:
+                    return selected_option
+                elif event.key == pygame.K_ESCAPE:
+                    return "Exit"
+
+            if event.type == pygame.MOUSEMOTION:
+                if play_rect.collidepoint(event.pos):
                     selected_option = "Start Game"
-            elif event.key == pygame.K_UP:
-                if selected_option == "Start Game":
-                    selected_option = "Exit"
-                elif selected_option == "View Highscores":
-                    selected_option = "Start Game"
-                elif selected_option == "Instructions":
+                elif score_rect.collidepoint(event.pos):
                     selected_option = "View Highscores"
-                elif selected_option == "Exit":
+                elif instructions_rect.collidepoint(event.pos):
                     selected_option = "Instructions"
-            elif event.key == pygame.K_ESCAPE:
-                pygame.quit()
-                exit()
+                elif quit_rect.collidepoint(event.pos):
+                    selected_option = "Exit"
 
-    mouse_pos = pygame.mouse.get_pos()
-    if play_rect.collidepoint(mouse_pos):
-        selected_option = "Start Game"
-    elif score_rect.collidepoint(mouse_pos):
-        selected_option = "View Highscores"
-    elif instructions_rect.collidepoint(mouse_pos):
-        selected_option = "Instructions"
-    elif quit_rect.collidepoint(mouse_pos):
-        selected_option = "Exit"
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if play_rect.collidepoint(event.pos):
+                    return "Start Game"
+                elif score_rect.collidepoint(event.pos):
+                    return "View Highscores"
+                elif instructions_rect.collidepoint(event.pos):
+                    return "Instructions"
+                elif quit_rect.collidepoint(event.pos):
+                    return "Exit"
 
-    screen.blit(background, (0, 0))
-    screen.blit(play_text, play_rect)
-    screen.blit(score_text, score_rect)
-    screen.blit(instructions_text, instructions_rect)
-    screen.blit(quit_text, quit_rect)
-    screen.blit(manual_text, manual_rect)
+        screen.blit(background, (0, 0))
+        screen.blit(play_text, play_rect)
+        screen.blit(score_text, score_rect)
+        screen.blit(instructions_text, instructions_rect)
+        screen.blit(quit_text, quit_rect)
+        screen.blit(manual_text, manual_rect)
 
-    if selected_option == "Start Game":
-        draw_triangle(screen, "YELLOW", play_rect)
-    elif selected_option == "View Highscores":
-        draw_triangle(screen, "YELLOW", score_rect)
-    elif selected_option == "Instructions":
-        draw_triangle(screen, "YELLOW", instructions_rect)
-    elif selected_option == "Exit":
-        draw_triangle(screen, "YELLOW", quit_rect)
+        if selected_option == "Start Game":
+            draw_triangle(screen, "YELLOW", play_rect)
+        elif selected_option == "View Highscores":
+            draw_triangle(screen, "YELLOW", score_rect)
+        elif selected_option == "Instructions":
+            draw_triangle(screen, "YELLOW", instructions_rect)
+        elif selected_option == "Exit":
+            draw_triangle(screen, "YELLOW", quit_rect)
 
-    pygame.display.update()
-    clock.tick(60)
+        pygame.display.update()
+        clock.tick(60)
 
+
+def show_view_highscores(screen, clock):
+    title = font.render("HIGHSCORES", True, "YELLOW")
+    title_rect = title.get_rect(center=(WIDTH // 2, int(150 * SCALE)))
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "Exit"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return "Menu"
+
+        screen.blit(sub_background, (0, 0))
+        screen.blit(title, title_rect)
+        pygame.display.update()
+        clock.tick(60)
+
+
+def show_instructions(screen, clock):
+    title = font.render("INSTRUCTIONS", True, "YELLOW")
+    title_rect = title.get_rect(center=(WIDTH // 2, int(150 * SCALE)))
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "Exit"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return "Menu"
+
+        screen.blit(sub_background, (0, 0))
+        screen.blit(title, title_rect)
+        pygame.display.update()
+        clock.tick(60)
+
+
+def show_game_placeholder(screen, clock):
+    title = font.render("GAME SCREEN", True, "YELLOW")
+    title_rect = title.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    back_hint = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
+    back_rect = back_hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "Exit"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return "Menu"
+
+        screen.fill("BLACK")
+        screen.blit(title, title_rect)
+        screen.blit(back_hint, back_rect)
+        pygame.display.update()
+        clock.tick(60)
+
+
+state = "Menu"
+while state != "Exit":
+    if state == "Menu":
+        state = show_main_menu(screen, clock)
+    elif state == "View Highscores":
+        state = show_view_highscores(screen, clock)
+    elif state == "Start Game":
+        state = show_game_placeholder(screen, clock)
+    elif state == "Instructions":
+        state = show_instructions(screen, clock)
+
+pygame.quit()
