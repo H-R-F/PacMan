@@ -23,13 +23,13 @@ def draw_triangle(surface, color, rect):
     pygame.draw.polygon(surface, color, [tip, top_corner, bottom_corner])
 
 
-icon = pygame.image.load("/home/ayoub/PacMan/pacman/assets/icons/pac_man_icon.png")
+icon = pygame.image.load("/home/aelmeski/Desktop/PacMan/pacman/assets/icons/pac_man_icon.png")
 pygame.display.set_icon(icon)
 pygame.display.set_caption("PacMan")
 
 # 1. Load background first and compute downscaled window size
 SCALE = 0.75
-raw_background = pygame.image.load("/home/ayoub/PacMan/pacman/assets/backgrounds/PacMan_Menu.jpeg")
+raw_background = pygame.image.load("/home/aelmeski/Desktop/PacMan/pacman/assets/backgrounds/PacMan_Menu.jpeg")
 WIDTH = int(raw_background.get_width() * SCALE)
 HEIGHT = int(raw_background.get_height() * SCALE)
 
@@ -39,10 +39,10 @@ background = pygame.transform.smoothscale(raw_background, (WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
 # 3. Scale fonts and positions to match the new window size
-font = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Bold.ttf", int(36 * SCALE))
-font_trailer = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Regular.ttf", 12)
+font = pygame.font.Font("/home/aelmeski/Desktop/PacMan/pacman/assets/Orbitron/static/Orbitron-Bold.ttf", int(36 * SCALE))
+font_trailer = pygame.font.Font("/home/aelmeski/Desktop/PacMan/pacman/assets/Orbitron/static/Orbitron-Regular.ttf", 12)
 
-raw_sub_background = pygame.image.load("/home/ayoub/PacMan/pacman/assets/backgrounds/Background.png")
+raw_sub_background = pygame.image.load("/home/aelmeski/Desktop/PacMan/pacman/assets/backgrounds/Background.png")
 sub_background = pygame.transform.smoothscale(raw_sub_background, (WIDTH, HEIGHT))
 
 LIGHT_GRAY = (200, 200, 200)
@@ -59,9 +59,11 @@ instructions_rect = instructions_text.get_rect(center=(WIDTH // 2, int(690 * SCA
 quit_text = font.render("Exit", True, "WHITE")
 quit_rect = quit_text.get_rect(center=(WIDTH // 2, int(760 * SCALE)))
 
-manual_text = font_trailer.render("UP/DOWN: Navigate   |   ENTER: Select   |   ESC: Quit", True, LIGHT_GRAY)
-manual_rect = manual_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+manual_menu_text = font_trailer.render("UP/DOWN: Navigate   |   ENTER: Select   |   ESC: Quit", True, LIGHT_GRAY)
+manual_menu_rect = manual_menu_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
+manual_other_text = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
+manual_other_rect = manual_other_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
 def show_main_menu(screen, clock):
     selected_option = "Start Game"
@@ -120,7 +122,7 @@ def show_main_menu(screen, clock):
         screen.blit(score_text, score_rect)
         screen.blit(instructions_text, instructions_rect)
         screen.blit(quit_text, quit_rect)
-        screen.blit(manual_text, manual_rect)
+        screen.blit(manual_menu_text, manual_menu_rect)
 
         if selected_option == "Start Game":
             draw_triangle(screen, "YELLOW", play_rect)
@@ -138,7 +140,6 @@ def show_main_menu(screen, clock):
 def show_view_highscores(screen, clock):
     title = font.render("HIGHSCORES", True, "YELLOW")
     title_rect = title.get_rect(center=(WIDTH // 2, int(150 * SCALE)))
-
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -148,6 +149,7 @@ def show_view_highscores(screen, clock):
 
         screen.blit(sub_background, (0, 0))
         screen.blit(title, title_rect)
+        screen.blit(manual_other_text, manual_other_rect)
         pygame.display.update()
         clock.tick(60)
 
@@ -165,6 +167,7 @@ def show_instructions(screen, clock):
 
         screen.blit(sub_background, (0, 0))
         screen.blit(title, title_rect)
+        screen.blit(manual_other_text, manual_other_rect)
         pygame.display.update()
         clock.tick(60)
 
