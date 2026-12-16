@@ -27,7 +27,10 @@ def draw_triangle(surface, color, rect):
 
 
 def wrap_text(text, font, max_width):
+<<<<<<< HEAD
     """splits a long paragraph into a list of shorter lines so your instructions stay inside the panel"""
+=======
+>>>>>>> 8c3764dc771ec79d398e39dbd185207f3412b596
     words = text.split()
     lines = []
     current_line = ""
@@ -51,13 +54,21 @@ def wrap_text(text, font, max_width):
     return lines
 
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8c3764dc771ec79d398e39dbd185207f3412b596
 icon = pygame.image.load("pacman/assets/icons/pac_man_icon.png")
 pygame.display.set_icon(icon)
 pygame.display.set_caption("PacMan")
 
 # Load background first and compute downscaled window size
 SCALE = 0.75
+<<<<<<< HEAD
 raw_background = pygame.image.load("pacman/assets/backgrounds/primary_background.jpg")
+=======
+raw_background = pygame.image.load("pacman/assets/backgrounds/PacMan_Menu.jpeg")
+>>>>>>> 8c3764dc771ec79d398e39dbd185207f3412b596
 WIDTH = int(raw_background.get_width() * SCALE)
 HEIGHT = int(raw_background.get_height() * SCALE)
 
@@ -66,11 +77,19 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 background = pygame.transform.smoothscale(raw_background, (WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
+<<<<<<< HEAD
 # Scale fonts and positions to match the new window size
 font = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Bold.ttf", int(48 * SCALE))
 font_trailer = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Regular.ttf", 12)
 
 raw_sub_background = pygame.image.load("pacman/assets/backgrounds/second_background.jpg")
+=======
+# 3. Scale fonts and positions to match the new window size
+font = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Bold.ttf", int(36 * SCALE))
+font_trailer = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Regular.ttf", 12)
+
+raw_sub_background = pygame.image.load("pacman/assets/backgrounds/Background.png")
+>>>>>>> 8c3764dc771ec79d398e39dbd185207f3412b596
 sub_background = pygame.transform.smoothscale(raw_sub_background, (WIDTH, HEIGHT))
 
 raw_inst_background = pygame.image.load("pacman/assets/backgrounds/backg_inst.jpg")
@@ -450,6 +469,163 @@ def show_game_placeholder(screen, clock):
         pygame.display.update()
         clock.tick(60)
 
+
+
+
+def show_instructions(screen, clock):
+    CYAN = (0, 220, 255)
+    DARK_GRAY = (60, 60, 60)
+
+    heading_font = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Bold.ttf", 18)
+    body_font = pygame.font.Font("/home/ayoub/PacMan/pacman/assets/Orbitron/static/Orbitron-Medium.ttf", 14)
+
+    title = font.render("HOW TO PLAY", True, "YELLOW")
+    title_rect = title.get_rect(center=(WIDTH // 2, int(100 * SCALE)))
+
+    footer_text = font_trailer.render("UP/DOWN or WHEEL: Scroll   |   ESC: Back to Menu", True, LIGHT_GRAY)
+    footer_rect = footer_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+
+    # 1. Define the visible panel area
+    view_rect = pygame.Rect(60, 130, WIDTH - 120, HEIGHT - 200)
+    padding = 20
+    scrollbar_width = 10
+    text_max_width = view_rect.width - (padding * 2) - scrollbar_width - 12
+
+    panel_bg = pygame.Surface(view_rect.size)
+    panel_bg.fill("BLACK")
+    panel_bg.set_alpha(170)
+
+    # 2. Instructions content
+    sections = [
+        ("heading", "YOUR MISSION"),
+        (
+            "body",
+            "Navigate the maze, collect every Pac-Dot, avoid the ghosts, "
+            "and complete all 10 levels. Can you achieve the highest score?",
+        ),
+        ("heading", "CONTROLS"),
+        ("body", "- Arrow Keys: Move Pac-Man."),
+        ("body", "- WASD: Alternative movement."),
+        ("body", "- P / ESC: Pause or resume the game."),
+        ("body", "- ENTER: Confirm selections."),
+        ("heading", "GAME RULES"),
+        ("body", "1. Collect the Dots: Clear the maze by collecting Pac-Dots."),
+        (
+            "body",
+            "2. Avoid the Ghosts: Don't let ghosts catch you. "
+            "Each collision costs a life.",
+        ),
+        (
+            "body",
+            "3. Power Up: Collect Power Pellets to temporarily turn the "
+            "tables and eat ghosts.",
+        ),
+        (
+            "body",
+            "4. Beat the Clock: Complete the maze before time runs out.",
+        ),
+        ("heading", "EARN POINTS"),
+        ("body", "- Pac-Dot: +10 points"),
+        ("body", "- Power Pellet: +50 points"),
+        ("body", "- Ghost: +200 points"),
+        ("heading", "LIVES & VICTORY"),
+        (
+            "body",
+            "You have a limited number of lives. Lose them all and your run "
+            "ends. Complete all 10 levels to claim victory.",
+        ),
+        ("heading", "YOUR CHALLENGE"),
+        (
+            "body",
+            "Survive, score higher, and make it onto the TOP 10 LEADERBOARD.",
+        ),
+        ("center", "GOOD LUCK, PLAYER!"),
+    ]
+
+    # 3. Pre-render every wrapped line and calculate total height
+    rendered_lines = []
+    cursor_y = padding
+
+    for kind, text in sections:
+        if kind == "heading":
+            cursor_y += 14
+            text_surface = heading_font.render(text, True, CYAN)
+            rendered_lines.append((text_surface, padding, cursor_y))
+            cursor_y += text_surface.get_height() + 8
+
+        elif kind == "body":
+            wrapped_lines = wrap_text(text, body_font, text_max_width)
+            for line in wrapped_lines:
+                text_surface = body_font.render(line, True, "WHITE")
+                rendered_lines.append((text_surface, padding, cursor_y))
+                cursor_y += text_surface.get_height() + 6
+
+        elif kind == "center":
+            cursor_y += 18
+            text_surface = heading_font.render(text, True, "YELLOW")
+            center_x = (view_rect.width - scrollbar_width - text_surface.get_width()) // 2
+            rendered_lines.append((text_surface, center_x, cursor_y))
+            cursor_y += text_surface.get_height() + padding
+
+    # 4. Blit all pre-rendered lines onto one tall transparent surface
+    total_height = max(view_rect.height, cursor_y)
+    content_surface = pygame.Surface((view_rect.width, total_height), pygame.SRCALPHA)
+
+    for text_surface, x, y in rendered_lines:
+        content_surface.blit(text_surface, (x, y))
+
+    # 5. Scroll state
+    scroll_y = 0
+    max_scroll = max(0, total_height - view_rect.height)
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "Exit"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return "Menu"
+            if event.type == pygame.MOUSEWHEEL:
+                scroll_y -= event.y * 30
+
+        # Smooth keyboard scrolling while holding UP or DOWN
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_DOWN]:
+            scroll_y += 6
+        if keys[pygame.K_UP]:
+            scroll_y -= 6
+
+        # Keep scroll_y within valid bounds
+        if scroll_y < 0:
+            scroll_y = 0
+        if scroll_y > max_scroll:
+            scroll_y = max_scroll
+
+        # --- DRAWING ---
+        screen.blit(sub_background, (0, 0))
+        screen.blit(title, title_rect)
+        screen.blit(panel_bg, view_rect.topleft)
+        pygame.draw.rect(screen, CYAN, view_rect, 2)
+
+        # Draw only the visible slice of the tall text surface
+        visible_slice = pygame.Rect(0, scroll_y, view_rect.width, view_rect.height)
+        screen.blit(content_surface, view_rect.topleft, visible_slice)
+
+        # Draw the scrollbar when content is taller than the box
+        if max_scroll > 0:
+            track_rect = pygame.Rect(view_rect.right - scrollbar_width - 6, view_rect.top + 8, scrollbar_width, view_rect.height - 16)
+            pygame.draw.rect(screen, DARK_GRAY, track_rect, border_radius=4)
+
+            thumb_ratio = view_rect.height / total_height
+            thumb_height = max(24, int(track_rect.height * thumb_ratio))
+            scroll_ratio = scroll_y / max_scroll
+            thumb_y = track_rect.top + int((track_rect.height - thumb_height) * scroll_ratio)
+
+            thumb_rect = pygame.Rect(track_rect.left, thumb_y, scrollbar_width, thumb_height)
+            pygame.draw.rect(screen, "YELLOW", thumb_rect, border_radius=4)
+
+        screen.blit(footer_text, footer_rect)
+        pygame.display.update()
+        clock.tick(60)
 
 state = "Menu"
 while state != "Exit":

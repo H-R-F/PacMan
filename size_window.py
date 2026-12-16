@@ -1,6 +1,5 @@
 import pygame
 pygame.init()
-while True:
-	x = pygame.display.set_mode()
-	if pygame.event.type == pygame.QUIT:
-		exit()
+img = pygame.image.load('pacman/assets/backgrounds/Background.png')
+width, height = img.get_size()
+print(width, height)
