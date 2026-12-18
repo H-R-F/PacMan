@@ -71,10 +71,15 @@ class HighscoreManager:
 
         return HighScoreEntry(name, int(score_text))
 
-    def sort_entries(self) -> None:
-        """Sort entries from highest to lowest and keep the Top 10"""
-        self.entries.sort(key=lambda entry: entry.score, reverse=True)
-        self.entries = self.entries[:10]
+    def name_exists(self, name: Any) -> bool:
+        """Return True if an exact case-sensitive name is already stored"""
+        valid_name = self.validate_name(name)
+        if valid_name is None:
+            return False
+        for entry in self.entries:
+            if entry.name == valid_name:
+                return True
+        return False
 
     def load(self) -> list[HighScoreEntry]:
         """Read and validate highscores line by line without crashing"""
@@ -112,37 +117,53 @@ class HighscoreManager:
             return False
         return True
 
+    def sort_entries(self) -> None:
+        """Sort all entries descending and drop exact duplicate names."""
+        self.entries.sort(key=lambda entry: entry.score, reverse=True)
+
+        unique_entries: list[HighScoreEntry] = []
+        seen_names: set[str] = set()
+
+        for entry in self.entries:
+            if entry.name not in seen_names:
+                seen_names.add(entry.name)
+                unique_entries.append(entry)
+
+        self.entries = unique_entries
+
     def get_top_scores(self) -> list[HighScoreEntry]:
-        """Return a copy of the Top 10 scores."""
-        return list(self.entries)
+        """Return a copy of the Top 10 scores for display."""
+        return list(self.entries[:10])
 
     def is_high_score(self, score: Any) -> bool:
-        """Return True if a valid score qualifies for Top 10"""
+        """Return True if a valid score qualifies for the Top 10."""
         valid_score = self.validate_score(score)
         if valid_score is None:
             return False
         if len(self.entries) < 10:
             return True
-        last = len(self.entries) - 1
-        return valid_score > self.entries[last].score
+        return valid_score > self.entries[9].score
 
     def add_score(self, name: Any, score: Any) -> bool:
-        """Validate, insert, sort, trim, and persist a qualifying score"""
+        """Validate, insert, sort, and persist every valid score."""
         valid_name = self.validate_name(name)
         if valid_name is None:
             self.warn(f"Invalid player name: {name!r}")
             return False
+        if self.name_exists(valid_name):
+            self.warn(f"Player name already exists: {valid_name!r}")
+            return False
+
         valid_score = self.validate_score(score)
         if valid_score is None:
             self.warn(f"Invalid score value: {score!r}")
             return False
-        if not self.is_high_score(valid_score):
-            return False
 
         self.entries.append(HighScoreEntry(valid_name, valid_score))
         self.sort_entries()
-        self.save()
         if not self.save():
             return False
 
         return True
+
+

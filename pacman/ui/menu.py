@@ -13,6 +13,14 @@ Responsibility (aelmeski):
 
 import pygame
 from pacman.highscore.manager import HighscoreManager
+from pacman.ui.assets import (
+    HEIGHT, WIDTH, LIGHT_GRAY,
+    DARK_GRAY, CYAN, SILVER, BRONZE, GOLD,
+    background, clock, font, font_trailer,
+    instructions_rect, instructions_text, manual_menu_rect,
+    manual_menu_text, play_rect, play_text, quit_rect,
+    quit_text, score_rect, score_text, screen,
+    sub_background, heading_font, body_font, header_font, row_font)
 
 highscore_manager = HighscoreManager("pacman/highscores.txt")
 
@@ -51,51 +59,6 @@ def wrap_text(text, font, max_width):
     return lines
 
 
-icon = pygame.image.load("pacman/assets/icons/pac_man_icon.png")
-pygame.display.set_icon(icon)
-pygame.display.set_caption("PacMan")
-
-# Load background first and compute downscaled window size
-SCALE = 0.75
-raw_background = pygame.image.load("pacman/assets/backgrounds/primary_background.jpg")
-WIDTH = int(raw_background.get_width() * SCALE)
-HEIGHT = int(raw_background.get_height() * SCALE)
-
-# Create the smaller window and scale the background to match
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-background = pygame.transform.smoothscale(raw_background, (WIDTH, HEIGHT))
-clock = pygame.time.Clock()
-
-# Scale fonts and positions to match the new window size
-font = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Bold.ttf", int(48 * SCALE))
-font_trailer = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Regular.ttf", 12)
-
-raw_sub_background = pygame.image.load("pacman/assets/backgrounds/second_background.jpg")
-sub_background = pygame.transform.smoothscale(raw_sub_background, (WIDTH, HEIGHT))
-
-raw_inst_background = pygame.image.load("pacman/assets/backgrounds/backg_inst.jpg")
-inst_background = pygame.transform.smoothscale(raw_inst_background, (WIDTH, HEIGHT))
-
-LIGHT_GRAY = (200, 200, 200)
-
-play_text = font.render("Start Game", True, "WHITE")
-play_rect = play_text.get_rect(center=(WIDTH // 2, int(620 * SCALE)))
-
-score_text = font.render("View Highscores", True, "WHITE")
-score_rect = score_text.get_rect(center=(WIDTH // 2, int(700 * SCALE)))
-
-instructions_text = font.render("Instructions", True, "WHITE")
-instructions_rect = instructions_text.get_rect(center=(WIDTH // 2, int(780 * SCALE)))
-
-quit_text = font.render("Exit", True, "WHITE")
-quit_rect = quit_text.get_rect(center=(WIDTH // 2, int(860 * SCALE)))
-
-manual_menu_text = font_trailer.render("UP/DOWN: Navigate   |   ENTER: Select   |   ESC: Quit", True, LIGHT_GRAY)
-manual_menu_rect = manual_menu_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
-
-manual_other_text = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
-manual_other_rect = manual_other_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
-
 def show_main_menu(screen, clock):
     selected_option = "Start Game"
 
@@ -128,26 +91,6 @@ def show_main_menu(screen, clock):
                 elif event.key == pygame.K_ESCAPE:
                     return "Exit"
 
-            if event.type == pygame.MOUSEMOTION:
-                if play_rect.collidepoint(event.pos):
-                    selected_option = "Start Game"
-                elif score_rect.collidepoint(event.pos):
-                    selected_option = "View Highscores"
-                elif instructions_rect.collidepoint(event.pos):
-                    selected_option = "Instructions"
-                elif quit_rect.collidepoint(event.pos):
-                    selected_option = "Exit"
-
-            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if play_rect.collidepoint(event.pos):
-                    return "Start Game"
-                elif score_rect.collidepoint(event.pos):
-                    return "View Highscores"
-                elif instructions_rect.collidepoint(event.pos):
-                    return "Instructions"
-                elif quit_rect.collidepoint(event.pos):
-                    return "Exit"
-
         screen.blit(background, (0, 0))
         screen.blit(play_text, play_rect)
         screen.blit(score_text, score_rect)
@@ -169,13 +112,6 @@ def show_main_menu(screen, clock):
 
 
 def show_view_highscores(screen: pygame.Surface, clock: pygame.time.Clock, highscore_manager: HighscoreManager) -> str:
-    CYAN = (0, 230, 255)
-    GOLD = (255, 215, 0)
-    SILVER = (210, 220, 230)
-    BRONZE = (215, 140, 75)
-
-    header_font = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Bold.ttf", 22)
-    row_font = pygame.font.Font("pacman/assets/TextFont/Montserrat/static/Montserrat-Medium.ttf", 20)
 
     # 1. Fetch current Top 10 entries
     entries = highscore_manager.get_top_scores()
@@ -273,16 +209,11 @@ def show_view_highscores(screen: pygame.Surface, clock: pygame.time.Clock, highs
 
 
 def show_instructions(screen: pygame.Surface, clock: pygame.time.Clock) -> str:
-    CYAN = (0, 230, 255)
-    DARK_GRAY = (60, 60, 60)
-
-    heading_font = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Bold.ttf", 22)
-    body_font = pygame.font.Font("pacman/assets/TextFont/Montserrat/static/Montserrat-Medium.ttf", 18)
 
     title = font.render("HOW TO PLAY", True, "YELLOW")
     title_rect = title.get_rect(center=(WIDTH // 2, 75))
 
-    footer_text = font_trailer.render("UP/DOWN or WHEEL: Scroll   |   ESC: Back to Menu", True, LIGHT_GRAY)
+    footer_text = font_trailer.render("UP/DOWN: Scroll   |   ESC: Back to Menu", True, LIGHT_GRAY)
     footer_rect = footer_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
     # 1. Match the exact size and position of the Highscores box
@@ -387,8 +318,6 @@ def show_instructions(screen: pygame.Surface, clock: pygame.time.Clock) -> str:
                 return "Exit"
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 return "Menu"
-            if event.type == pygame.MOUSEWHEEL:
-                scroll_y -= event.y * 30
 
         # Smooth keyboard scrolling while holding UP or DOWN
         keys = pygame.key.get_pressed()
