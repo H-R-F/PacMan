@@ -13,7 +13,9 @@ Responsibility (aelmeski):
 """
 import pygame
 from pacman.highscore.manager import HighscoreManager
-from pacman.ui.assets import (HEIGHT, WIDTH, LIGHT_GRAY, CYAN, GOLD, RED, GREEN, heading_font_instr, body_font_instr, input_font_instr, small_font_instr, font, font_trailer, sub_background)
+from pacman.ui.assets import (HEIGHT, WIDTH, LIGHT_GRAY, CYAN, GOLD, RED, GREEN, heading_font_instr, body_font_instr,
+                              input_font_instr, small_font_instr, font,
+                              font_trailer, sub_background)
 
 def draw_triangle(surface, color, rect):
     tip = (rect.left - 12, rect.centery)
