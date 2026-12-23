@@ -1,10 +1,11 @@
 [project]
 name = "pacman"
 version = "0.1.0"
-description = "Add your description here"
+description = "PacMan Game"
 readme = "README.md"
 authors = [
-    { name = "elmeskineayoub", email = "ayoubelmeskine4@gmail.com" }
+    { name = "aelmeski", email = "[EMAIL_ADDRESS]" },
+    { name = "aben-sab", email = "[EMAIL_ADDRESS]"}
 ]
 requires-python = ">=3.12"
 dependencies = [

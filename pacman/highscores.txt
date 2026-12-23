@@ -12,3 +12,4 @@ DDSC:1250
 SDCSA:1250
 vcycycccgl:1250
 isfsscnscs:1250
+sq:1250

@@ -13,9 +13,7 @@ Responsibility (aelmeski):
 """
 import pygame
 from pacman.highscore.manager import HighscoreManager
-from pacman.ui.assets import (HEIGHT, WIDTH, LIGHT_GRAY, CYAN, GOLD, RED, GREEN, heading_font_instr, body_font_instr,
-                              input_font_instr, small_font_instr, font,
-                              font_trailer, sub_background)
+from pacman.ui.assets import *
 
 def draw_triangle(surface, color, rect):
     tip = (rect.left - 12, rect.centery)
@@ -54,7 +52,7 @@ def show_end_screen(screen: pygame.Surface, clock: pygame.time.Clock, highscore_
     congrats_surf = None
     congrats_rect = None
     if is_victory:
-        congrats_surf = body_font_instr.render("CONGRATULATIONS! YOU CLEARED ALL LEVELS!", True, GOLD)
+        congrats_surf = body_font_instr.render("CONGRATULATIONS! YOU CLEARED ALL LEVELS!", True, GREEN)
         congrats_rect = congrats_surf.get_rect(center=(WIDTH // 2, panel_rect.top + 55))
         score_y = panel_rect.top + 115
         badge_y = panel_rect.top + 160
@@ -65,7 +63,7 @@ def show_end_screen(screen: pygame.Surface, clock: pygame.time.Clock, highscore_
     score_surf = heading_font_instr.render(f"FINAL SCORE: {final_score}", True, "WHITE")
     score_rect = score_surf.get_rect(center=(WIDTH // 2, score_y))
 
-    badge_surf = small_font_instr.render("NEW TOP 10 SCORE!", True, CYAN)
+    badge_surf = small_font_instr.render("NEW TOP 10 SCORE!", True, GREEN)
     badge_rect = badge_surf.get_rect(center=(WIDTH // 2, badge_y))
 
     prompt_surf = body_font_instr.render("ENTER YOUR NAME TO SAVE YOUR SCORE", True, "WHITE")

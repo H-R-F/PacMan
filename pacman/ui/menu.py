@@ -13,381 +13,299 @@ Responsibility (aelmeski):
 
 import pygame
 from pacman.highscore.manager import HighscoreManager
-from pacman.ui.assets import (
-    HEIGHT, WIDTH, LIGHT_GRAY,
-    DARK_GRAY, CYAN, SILVER, BRONZE, GOLD,
-    background, clock, font, font_trailer,
-    instructions_rect, instructions_text, manual_menu_rect,
-    manual_menu_text, play_rect, play_text, quit_rect,
-    quit_text, score_rect, score_text, screen,
-    sub_background, heading_font, body_font, header_font, row_font)
-
-highscore_manager = HighscoreManager("pacman/highscores.txt")
-
-pygame.init()
+from pacman.ui.assets import *
 
 
-def draw_triangle(surface, color, rect):
-    tip = (rect.left - 12, rect.centery)
-    top_corner = (rect.left - 26, rect.centery - 9)
-    bottom_corner = (rect.left - 26, rect.centery + 9)
-    pygame.draw.polygon(surface, color, [tip, top_corner, bottom_corner])
+class MainMenu:
+    """Manage and render the Main Menu, Highscores, and Instructions views."""
 
+    def __init__(self, screen: pygame.Surface, clock: pygame.time.Clock, highscore_manager: HighscoreManager) -> None:
+        """Initialize MainMenu with display surface, clock, and highscores."""
+        self.screen: pygame.Surface = screen
+        self.clock: pygame.time.Clock = clock
+        self.highscore_manager: HighscoreManager = highscore_manager
 
-def wrap_text(text, font, max_width):
-    """splits a long paragraph into a list of shorter lines so your instructions stay inside the panel"""
-    words = text.split()
-    lines = []
-    current_line = ""
+    def draw_triangle(self, color: tuple[int, int, int] | str, rect: pygame.Rect) -> None:
+        """Draw the selection triangle cursor to the left of a menu option."""
+        tip = (rect.left - 12, rect.centery)
+        top_corner = (rect.left - 26, rect.centery - 9)
+        bottom_corner = (rect.left - 26, rect.centery + 9)
+        pygame.draw.polygon(self.screen, color, [tip, top_corner, bottom_corner])
 
-    for word in words:
-        if current_line == "":
-            test_line = word
-        else:
-            test_line = current_line + " " + word
+    def show_main_menu(self) -> str:
+        """Render the main menu options and return the selected action."""
+        selected_option = "Start Game"
 
-        if font.size(test_line)[0] <= max_width:
-            current_line = test_line
-        else:
-            if current_line != "":
-                lines.append(current_line)
-            current_line = word
-
-    if current_line != "":
-        lines.append(current_line)
-
-    return lines
-
-
-def show_main_menu(screen, clock):
-    selected_option = "Start Game"
-
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return "Exit"
-
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_DOWN:
-                    if selected_option == "Start Game":
-                        selected_option = "View Highscores"
-                    elif selected_option == "View Highscores":
-                        selected_option = "Instructions"
-                    elif selected_option == "Instructions":
-                        selected_option = "Exit"
-                    elif selected_option == "Exit":
-                        selected_option = "Start Game"
-                elif event.key == pygame.K_UP:
-                    if selected_option == "Start Game":
-                        selected_option = "Exit"
-                    elif selected_option == "View Highscores":
-                        selected_option = "Start Game"
-                    elif selected_option == "Instructions":
-                        selected_option = "View Highscores"
-                    elif selected_option == "Exit":
-                        selected_option = "Instructions"
-                elif event.key == pygame.K_RETURN:
-                    return selected_option
-                elif event.key == pygame.K_ESCAPE:
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
                     return "Exit"
 
-        screen.blit(background, (0, 0))
-        screen.blit(play_text, play_rect)
-        screen.blit(score_text, score_rect)
-        screen.blit(instructions_text, instructions_rect)
-        screen.blit(quit_text, quit_rect)
-        screen.blit(manual_menu_text, manual_menu_rect)
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_DOWN:
+                        if selected_option == "Start Game":
+                            selected_option = "View Highscores"
+                        elif selected_option == "View Highscores":
+                            selected_option = "Instructions"
+                        elif selected_option == "Instructions":
+                            selected_option = "Exit"
+                        elif selected_option == "Exit":
+                            selected_option = "Start Game"
+                    elif event.key == pygame.K_UP:
+                        if selected_option == "Start Game":
+                            selected_option = "Exit"
+                        elif selected_option == "View Highscores":
+                            selected_option = "Start Game"
+                        elif selected_option == "Instructions":
+                            selected_option = "View Highscores"
+                        elif selected_option == "Exit":
+                            selected_option = "Instructions"
+                    elif event.key == pygame.K_RETURN:
+                        return selected_option
+                    elif event.key == pygame.K_ESCAPE:
+                        return "Exit"
 
-        if selected_option == "Start Game":
-            draw_triangle(screen, "YELLOW", play_rect)
-        elif selected_option == "View Highscores":
-            draw_triangle(screen, "YELLOW", score_rect)
-        elif selected_option == "Instructions":
-            draw_triangle(screen, "YELLOW", instructions_rect)
-        elif selected_option == "Exit":
-            draw_triangle(screen, "YELLOW", quit_rect)
+            self.screen.blit(background, (0, 0))
+            self.screen.blit(play_text, play_rect)
+            self.screen.blit(score_text, score_rect)
+            self.screen.blit(instructions_text, instructions_rect)
+            self.screen.blit(quit_text, quit_rect)
+            self.screen.blit(manual_menu_text, manual_menu_rect)
 
-        pygame.display.update()
-        clock.tick(60)
+            if selected_option == "Start Game":
+                self.draw_triangle("YELLOW", play_rect)
+            elif selected_option == "View Highscores":
+                self.draw_triangle("YELLOW", score_rect)
+            elif selected_option == "Instructions":
+                self.draw_triangle("YELLOW", instructions_rect)
+            elif selected_option == "Exit":
+                self.draw_triangle("YELLOW", quit_rect)
 
+            pygame.display.update()
+            self.clock.tick(60)
 
-def show_view_highscores(screen: pygame.Surface, clock: pygame.time.Clock, highscore_manager: HighscoreManager) -> str:
+    def show_view_highscores(self) -> str:
+        """Render the Top 10 highscores screen and return next state."""
+        # 1. Fetch current Top 10 entries
+        entries = self.highscore_manager.get_top_scores()
 
-    # 1. Fetch current Top 10 entries
-    entries = highscore_manager.get_top_scores()
+        # 2. Static title, footer, and centered backdrop panel
+        title_surf = font.render("HIGHSCORES", True, "YELLOW")
+        title_rect = title_surf.get_rect(center=(WIDTH // 2, 75))
 
-    # 2. Static title, footer, and centered backdrop panel
-    title_surf = font.render("HIGHSCORES", True, "YELLOW")
-    title_rect = title_surf.get_rect(center=(WIDTH // 2, 75))
+        footer_surf = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
+        footer_rect = footer_surf.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
-    footer_surf = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
-    footer_rect = footer_surf.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+        panel_width = 760
+        panel_height = 560
+        panel_rect = pygame.Rect((WIDTH - panel_width) // 2, 140, panel_width, panel_height)
 
-    panel_width = 760
-    panel_height = 560
-    panel_rect = pygame.Rect((WIDTH - panel_width) // 2, 140, panel_width, panel_height)
+        panel_bg = pygame.Surface(panel_rect.size)
+        panel_bg.fill("BLACK")
+        panel_bg.set_alpha(175)
 
-    panel_bg = pygame.Surface(panel_rect.size)
-    panel_bg.fill("BLACK")
-    panel_bg.set_alpha(175)
+        # 3. Pre-render either the empty message or the leaderboard table
+        draw_items: list[tuple[pygame.Surface, pygame.Rect]] = []
+        show_divider = False
+        divider_y = 0
 
-    # 3. Pre-render either the empty message or the leaderboard table
-    draw_items: list[tuple[pygame.Surface, pygame.Rect]] = []
-    show_divider = False
-    divider_y = 0
+        if len(entries) == 0:
+            empty_surf = header_font.render("NO SCORES YET", True, LIGHT_GRAY)
+            empty_rect = empty_surf.get_rect(center=panel_rect.center)
+            draw_items.append((empty_surf, empty_rect))
+        else:
+            show_divider = True
+            rank_x = panel_rect.left + 60
+            name_x = panel_rect.left + 220
+            score_x = panel_rect.right - 60
 
-    if len(entries) == 0:
-        empty_surf = header_font.render("NO SCORES YET", True, LIGHT_GRAY)
-        empty_rect = empty_surf.get_rect(center=panel_rect.center)
-        draw_items.append((empty_surf, empty_rect))
-    else:
-        show_divider = True
-        rank_x = panel_rect.left + 60
-        name_x = panel_rect.left + 220
-        score_x = panel_rect.right - 60
+            header_y = panel_rect.top + 28
+            divider_y = header_y + 40
 
-        header_y = panel_rect.top + 28
-        divider_y = header_y + 40
+            # Column headers
+            rank_hdr = header_font.render("RANK", True, CYAN)
+            name_hdr = header_font.render("NAME", True, CYAN)
+            score_hdr = header_font.render("SCORE", True, CYAN)
 
-        # Column headers
-        rank_hdr = header_font.render("RANK", True, CYAN)
-        name_hdr = header_font.render("NAME", True, CYAN)
-        score_hdr = header_font.render("SCORE", True, CYAN)
+            draw_items.append((rank_hdr, rank_hdr.get_rect(topleft=(rank_x, header_y))))
+            draw_items.append((name_hdr, name_hdr.get_rect(topleft=(name_x, header_y))))
+            draw_items.append((score_hdr, score_hdr.get_rect(topright=(score_x, header_y))))
 
-        draw_items.append((rank_hdr, rank_hdr.get_rect(topleft=(rank_x, header_y))))
-        draw_items.append((name_hdr, name_hdr.get_rect(topleft=(name_x, header_y))))
-        draw_items.append((score_hdr, score_hdr.get_rect(topright=(score_x, header_y))))
+            # Score rows (up to 10 entries)
+            start_y = divider_y + 22
+            row_step = 44
 
-        # Score rows (up to 10 entries)
-        start_y = divider_y + 22
-        row_step = 44
+            for index in range(len(entries)):
+                entry = entries[index]
+                rank_number = index + 1
+                row_y = start_y + (index * row_step)
 
-        for index in range(len(entries)):
-            entry = entries[index]
-            rank_number = index + 1
-            row_y = start_y + (index * row_step)
+                if rank_number == 1:
+                    row_color: tuple[int, int, int] | str = GOLD
+                elif rank_number == 2:
+                    row_color = SILVER
+                elif rank_number == 3:
+                    row_color = BRONZE
+                else:
+                    row_color = "WHITE"
 
-            if rank_number == 1:
-                row_color: tuple[int, int, int] | str = GOLD
-            elif rank_number == 2:
-                row_color = SILVER
-            elif rank_number == 3:
-                row_color = BRONZE
-            else:
-                row_color = "WHITE"
+                rank_surf = row_font.render(f"#{rank_number}", True, row_color)
+                name_surf = row_font.render(entry.name, True, row_color)
+                score_surf = row_font.render(str(entry.score), True, row_color)
 
-            rank_surf = row_font.render(f"#{rank_number}", True, row_color)
-            name_surf = row_font.render(entry.name, True, row_color)
-            score_surf = row_font.render(str(entry.score), True, row_color)
+                draw_items.append((rank_surf, rank_surf.get_rect(topleft=(rank_x, row_y))))
+                draw_items.append((name_surf, name_surf.get_rect(topleft=(name_x, row_y))))
+                draw_items.append((score_surf, score_surf.get_rect(topright=(score_x, row_y))))
 
-            draw_items.append((rank_surf, rank_surf.get_rect(topleft=(rank_x, row_y))))
-            draw_items.append((name_surf, name_surf.get_rect(topleft=(name_x, row_y))))
-            draw_items.append((score_surf, score_surf.get_rect(topright=(score_x, row_y))))
+        # 4. Display and input loop
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return "Exit"
+                if (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+                    return "Menu"
 
-    # 4. Display and input loop
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return "Exit"
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                return "Menu"
+            self.screen.blit(sub_background, (0, 0))
+            self.screen.blit(title_surf, title_rect)
+            self.screen.blit(panel_bg, panel_rect.topleft)
+            pygame.draw.rect(self.screen, CYAN, panel_rect, width=2)
 
-        screen.blit(sub_background, (0, 0))
-        screen.blit(title_surf, title_rect)
-        screen.blit(panel_bg, panel_rect.topleft)
-        pygame.draw.rect(screen, CYAN, panel_rect, width=2)
+            if show_divider:
+                pygame.draw.line(self.screen, CYAN, (panel_rect.left + 40, divider_y), (panel_rect.right - 40, divider_y), 1)
 
-        if show_divider:
-            pygame.draw.line(screen, CYAN, (panel_rect.left + 40, divider_y), (panel_rect.right - 40, divider_y), 1)
+            for surface, rect in draw_items:
+                self.screen.blit(surface, rect)
 
-        for surface, rect in draw_items:
-            screen.blit(surface, rect)
+            self.screen.blit(footer_surf, footer_rect)
+            pygame.display.update()
+            self.clock.tick(60)
 
-        screen.blit(footer_surf, footer_rect)
-        pygame.display.update()
-        clock.tick(60)
+    def show_instructions(self) -> str:
+        """Render the single-page instructions screen and return next state."""
+        title_surf = font.render("HOW TO PLAY", True, "YELLOW")
+        title_rect = title_surf.get_rect(center=(WIDTH // 2, 75))
 
+        footer_surf = font_trailer.render(
+            "ESC: Back to Menu", True, LIGHT_GRAY
+        )
+        footer_rect = footer_surf.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
-def show_instructions(screen: pygame.Surface, clock: pygame.time.Clock) -> str:
+        panel_width = 760
+        panel_height = 560
+        panel_rect = pygame.Rect(
+            (WIDTH - panel_width) // 2, 140, panel_width, panel_height
+        )
 
-    title = font.render("HOW TO PLAY", True, "YELLOW")
-    title_rect = title.get_rect(center=(WIDTH // 2, 75))
+        panel_bg = pygame.Surface(panel_rect.size)
+        panel_bg.fill("BLACK")
+        panel_bg.set_alpha(175)
 
-    footer_text = font_trailer.render("UP/DOWN: Scroll   |   ESC: Back to Menu", True, LIGHT_GRAY)
-    footer_rect = footer_text.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+        lines = [
+            ("heading", "CONTROLS"),
+            ("body", "- Arrow Keys / WASD: Move Pac-Man"),
+            ("body", "- P / ESC: Pause or resume the game"),
+            ("body", "- ENTER: Confirm selections"),
+            ("gap", ""),
+            ("heading", "GAME RULES"),
+            ("body", "- Eat all Pac-Dots to clear each maze."),
+            ("body", "- Avoid ghosts! Each hit costs a life."),
+            ("body", "- Power Pellets let you eat ghosts."),
+            ("body", "- Beat all 10 levels before time runs out."),
+            ("gap", ""),
+            ("heading", "EARN POINTS"),
+            ("body", "- Pac-Dot: +10 points"),
+            ("body", "- Power Pellet: +50 points"),
+            ("body", "- Ghost: +200 points"),
+            ("gap", ""),
+            ("center", "GOOD LUCK, PLAYER!"),
+        ]
 
-    # 1. Match the exact size and position of the Highscores box
-    panel_width = 760
-    panel_height = 560
-    view_rect = pygame.Rect((WIDTH - panel_width) // 2, 140, panel_width, panel_height)
+        draw_items: list[tuple[pygame.Surface, pygame.Rect]] = []
+        left_x = panel_rect.left + 45
+        y = panel_rect.top + 32
 
-    padding = 30
-    scrollbar_width = 10
-    text_max_width = view_rect.width - (padding * 2) - scrollbar_width - 12
+        for kind, text in lines:
+            if kind == "gap":
+                y = y + 16
+            elif kind == "heading":
+                surf = heading_font.render(text, True, CYAN)
+                rect = surf.get_rect(topleft=(left_x, y))
+                draw_items.append((surf, rect))
+                y = y + 34
+            elif kind == "body":
+                surf = body_font.render(text, True, "WHITE")
+                rect = surf.get_rect(topleft=(left_x, y))
+                draw_items.append((surf, rect))
+                y = y + 28
+            elif kind == "center":
+                surf = heading_font.render(text, True, "YELLOW")
+                rect = surf.get_rect(center=(WIDTH // 2, y + 18))
+                draw_items.append((surf, rect))
 
-    panel_bg = pygame.Surface(view_rect.size)
-    panel_bg.fill("BLACK")
-    panel_bg.set_alpha(175)
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return "Exit"
+                if (
+                    event.type == pygame.KEYDOWN
+                    and event.key == pygame.K_ESCAPE
+                ):
+                    return "Menu"
 
-    # 2. Instructions content
-    sections = [
-        ("heading", "YOUR MISSION"),
-        (
-            "body",
-            "Navigate the maze, collect every Pac-Dot, avoid the ghosts, "
-            "and complete all 10 levels. Can you achieve the highest score?",
-        ),
-        ("heading", "CONTROLS"),
-        ("body", "- Arrow Keys: Move Pac-Man."),
-        ("body", "- WASD: Alternative movement."),
-        ("body", "- P / ESC: Pause or resume the game."),
-        ("body", "- ENTER: Confirm selections."),
-        ("heading", "GAME RULES"),
-        ("body", "1. Collect the Dots: Clear the maze by collecting Pac-Dots."),
-        (
-            "body",
-            "2. Avoid the Ghosts: Don't let ghosts catch you. "
-            "Each collision costs a life.",
-        ),
-        (
-            "body",
-            "3. Power Up: Collect Power Pellets to temporarily turn the "
-            "tables and eat ghosts.",
-        ),
-        (
-            "body",
-            "4. Beat the Clock: Complete the maze before time runs out.",
-        ),
-        ("heading", "EARN POINTS"),
-        ("body", "- Pac-Dot: +10 points"),
-        ("body", "- Power Pellet: +50 points"),
-        ("body", "- Ghost: +200 points"),
-        ("heading", "LIVES & VICTORY"),
-        (
-            "body",
-            "You have a limited number of lives. Lose them all and your run "
-            "ends. Complete all 10 levels to claim victory.",
-        ),
-        ("heading", "YOUR CHALLENGE"),
-        (
-            "body",
-            "Survive, score higher, and make it onto the TOP 10 LEADERBOARD.",
-        ),
-        ("center", "GOOD LUCK, PLAYER!"),
-    ]
+            self.screen.blit(sub_background, (0, 0))
+            self.screen.blit(title_surf, title_rect)
+            self.screen.blit(panel_bg, panel_rect.topleft)
+            pygame.draw.rect(self.screen, CYAN, panel_rect, width=2)
 
-    # 3. Pre-render every wrapped line and calculate total height
-    rendered_lines = []
-    cursor_y = padding
+            for surface, rect in draw_items:
+                self.screen.blit(surface, rect)
 
-    for kind, text in sections:
-        if kind == "heading":
-            cursor_y += 14
-            text_surface = heading_font.render(text, True, CYAN)
-            rendered_lines.append((text_surface, padding, cursor_y))
-            cursor_y += text_surface.get_height() + 8
+            self.screen.blit(footer_surf, footer_rect)
+            pygame.display.update()
+            self.clock.tick(60)
 
-        elif kind == "body":
-            wrapped_lines = wrap_text(text, body_font, text_max_width)
-            for line in wrapped_lines:
-                text_surface = body_font.render(line, True, "WHITE")
-                rendered_lines.append((text_surface, padding, cursor_y))
-                cursor_y += text_surface.get_height() + 6
+    def show_game_placeholder(self) -> str:
+        """Render the temporary placeholder game screen."""
+        title = font.render("GAME SCREEN", True, "YELLOW")
+        title_rect = title.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        back_hint = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
+        back_rect = back_hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
-        elif kind == "center":
-            cursor_y += 18
-            text_surface = heading_font.render(text, True, "YELLOW")
-            center_x = (view_rect.width - scrollbar_width - text_surface.get_width()) // 2
-            rendered_lines.append((text_surface, center_x, cursor_y))
-            cursor_y += text_surface.get_height() + padding
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return "Exit"
+                if (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+                    return "Menu"
 
-    # 4. Blit all pre-rendered lines onto one tall transparent surface
-    total_height = max(view_rect.height, cursor_y)
-    content_surface = pygame.Surface((view_rect.width, total_height), pygame.SRCALPHA)
+            self.screen.fill("BLACK")
+            self.screen.blit(title, title_rect)
+            self.screen.blit(back_hint, back_rect)
+            pygame.display.update()
+            self.clock.tick(60)
 
-    for text_surface, x, y in rendered_lines:
-        content_surface.blit(text_surface, (x, y))
-
-    # 5. Scroll state
-    scroll_y = 0
-    max_scroll = max(0, total_height - view_rect.height)
-
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return "Exit"
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                return "Menu"
-
-        # Smooth keyboard scrolling while holding UP or DOWN
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_DOWN]:
-            scroll_y += 6
-        if keys[pygame.K_UP]:
-            scroll_y -= 6
-
-        # Keep scroll_y within valid bounds
-        if scroll_y < 0:
-            scroll_y = 0
-        if scroll_y > max_scroll:
-            scroll_y = max_scroll
-
-        # --- DRAWING ---
-        screen.blit(sub_background, (0, 0))
-        screen.blit(title, title_rect)
-        screen.blit(panel_bg, view_rect.topleft)
-        pygame.draw.rect(screen, CYAN, view_rect, width=2)
-
-        # Draw only the visible slice of the tall text surface
-        visible_slice = pygame.Rect(0, scroll_y, view_rect.width, view_rect.height)
-        screen.blit(content_surface, view_rect.topleft, visible_slice)
-
-        # Draw the scrollbar when content is taller than the box
-        if max_scroll > 0:
-            track_rect = pygame.Rect(view_rect.right - scrollbar_width - 8, view_rect.top + 10, scrollbar_width, view_rect.height - 20)
-            pygame.draw.rect(screen, DARK_GRAY, track_rect, border_radius=4)
-
-            thumb_ratio = view_rect.height / total_height
-            thumb_height = max(24, int(track_rect.height * thumb_ratio))
-            scroll_ratio = scroll_y / max_scroll
-            thumb_y = track_rect.top + int((track_rect.height - thumb_height) * scroll_ratio)
-
-            thumb_rect = pygame.Rect(track_rect.left, thumb_y, scrollbar_width, thumb_height)
-            pygame.draw.rect(screen, "YELLOW", thumb_rect, border_radius=4)
-
-        screen.blit(footer_text, footer_rect)
-        pygame.display.update()
-        clock.tick(60)
+    def run(self) -> None:
+        """Run the menu navigation state loop until Exit is chosen."""
+        state = "Menu"
+        while state != "Exit":
+            if state == "Menu":
+                state = self.show_main_menu()
+            elif state == "View Highscores":
+                state = self.show_view_highscores()
+            elif state == "Start Game":
+                state = self.show_game_placeholder()
+            elif state == "Instructions":
+                state = self.show_instructions()
 
 
-def show_game_placeholder(screen, clock):
-    title = font.render("GAME SCREEN", True, "YELLOW")
-    title_rect = title.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-    back_hint = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
-    back_rect = back_hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+def main() -> None:
+    """Initialize dependencies and run MainMenu standalone."""
+    pygame.init()
+    highscore_manager = HighscoreManager("pacman/highscores.txt")
+    menu = MainMenu(screen, clock, highscore_manager)
+    menu.run()
+    pygame.quit()
 
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return "Exit"
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                return "Menu"
 
-        screen.fill("BLACK")
-        screen.blit(title, title_rect)
-        screen.blit(back_hint, back_rect)
-        pygame.display.update()
-        clock.tick(60)
-
-state = "Menu"
-while state != "Exit":
-    if state == "Menu":
-        state = show_main_menu(screen, clock)
-    elif state == "View Highscores":
-        state = show_view_highscores(screen, clock, highscore_manager)
-    elif state == "Start Game":
-        state = show_game_placeholder(screen, clock)
-    elif state == "Instructions":
-        state = show_instructions(screen, clock)
-
-pygame.quit()
+if __name__ == "__main__":
+    main()
