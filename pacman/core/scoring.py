@@ -20,6 +20,7 @@ class Scoring():
         self.score = 0
 
     def add_point(self, points: int) -> None:
-        self.score += points
+        if points > 0:
+            self.score += points
 
     

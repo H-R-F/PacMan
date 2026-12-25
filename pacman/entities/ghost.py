@@ -20,6 +20,7 @@ from pacman.maze.grid import Grid, UP, RIGHT, DOWN, LEFT
 class Ghost(Entity):
     def __init__(
             self,
+            id: str,
             x: int,
             y: int,
             start_x: int,
@@ -30,6 +31,7 @@ class Ghost(Entity):
             ) -> None:
 
         super().__init__(x, y)
+        self.id = id
         self.start_x = start_x
         self.start_y = start_y
         self.grid = grid

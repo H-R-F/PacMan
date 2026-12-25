@@ -117,18 +117,22 @@ class Game():
 
         ghosts = {
             'ghost_top_left': {
+                'id': 'top_left',
                 'start': ghost_starts['top_left'],
                 'direction': self.set_direction_ghost(ghost_starts['top_left'])
             },
             'ghost_top_right': {
+                'id': 'top_right',
                 'start': ghost_starts['top_right'],
                 'direction': self.set_direction_ghost(ghost_starts['top_right'])
             },
             'ghost_bottom_left': {
+                'id': 'bottom_left',
                 'start': ghost_starts['bottom_left'],
                 'direction': self.set_direction_ghost(ghost_starts['bottom_left'])
             },
             'ghost_bottom_right': {
+                'id': 'bottom_right',
                 'start': ghost_starts['bottom_right'],
                 'direction': self.set_direction_ghost(ghost_starts['bottom_right'])
             }
@@ -139,6 +143,7 @@ class Game():
         for ghost in ghosts.values():
             self.ghosts.append(
                 Ghost(
+                    id = ghost['id'],
                     x= ghost['start'][0],
                     y= ghost['start'][1],
                     start_x= ghost['start'][0],
@@ -400,10 +405,12 @@ class Game():
             'maze' : self.grid.maze,
             'player': {
                 'position': (self.player.x, self.player.y),
+                'direction': self.player.direction,
                 'lives': self.player.lives
             },
             'ghosts': [
                 {
+                    'id': ghost.id,
                     'position': (ghost.x, ghost.y),
                     'direction': ghost.direction,
                     'is_edible': ghost.is_edible,
