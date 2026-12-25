@@ -10,3 +10,25 @@ Responsibility:
 Assigned Developer:
 - P1
 """
+
+from mazegenerator import MazeGenerator
+from pacman.maze.grid import Grid
+
+
+class MazeAdapter:
+    def __init__(
+            self,
+            size: tuple[int, int] = (15, 15),
+            perfect: bool = False,
+            seed: int = 0
+    ) -> None:
+        self.generator = MazeGenerator(
+            size=size,
+            perfect=perfect,
+            seed=seed
+        )
+
+        self.grid = Grid(self.generator.maze)
+        self.entry = self.generator.maze_entry
+        self.exit = self.generator.maze_exit
+        self.shortest_path = self.generator.shortest_path
