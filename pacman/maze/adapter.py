@@ -10,7 +10,6 @@ Responsibility:
 Assigned Developer:
 - P1
 """
-
 from mazegenerator import MazeGenerator
 from pacman.maze.grid import Grid
 

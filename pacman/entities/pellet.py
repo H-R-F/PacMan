@@ -10,3 +10,16 @@ Responsibility:
 Assigned Developer:
 - P1
 """
+
+from pacman.entities.entity import Entity
+
+class Pellet(Entity):
+    def __init__(
+            self, 
+            x: int, 
+            y:int,
+            is_super: bool = False,
+            ) -> None:
+        super().__init__(x, y)
+        self.is_super = is_super
+        self.collected = False

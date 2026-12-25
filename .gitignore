@@ -10,3 +10,10 @@
 # Assigned Developer:
 # - P2
 # ==============================================================================
+
+# Python build/cache artifacts
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.venv

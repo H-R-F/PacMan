@@ -12,3 +12,179 @@ Responsibility:
 Assigned Developer:
 - P1
 """
+
+from pacman.entities.entity import Entity
+from pacman.entities.player import Player
+from pacman.maze.grid import Grid, UP, RIGHT, DOWN, LEFT
+
+class Ghost(Entity):
+    def __init__(
+            self,
+            x: int,
+            y: int,
+            start_x: int,
+            start_y: int,
+            grid: Grid,
+            direction: int,
+            player: Player,
+            ) -> None:
+
+        super().__init__(x, y)
+        self.start_x = start_x
+        self.start_y = start_y
+        self.grid = grid
+        self.direction = direction
+        self.player = player
+        self.is_edible = False
+        self.is_eaten = False
+        self.eaten_time = None
+
+    
+    def find_path(self) -> list[tuple[int, int]]:
+        start = (self.x, self.y)
+        target = (self.player.x, self.player.y)
+
+        directions = [UP, RIGHT ,DOWN, LEFT]
+
+        queue = [start]
+        visited = {start}
+        parent = {start: None}
+
+
+        while queue:
+            current = queue.pop(0)
+
+            if current == target:
+                break
+
+            for direction in directions:
+                if self.grid.can_move(current[0], current[1], direction):
+                    x, y = current
+
+                    if direction == UP:
+                        next_position = (x, y - 1)
+                    elif direction == RIGHT:
+                        next_position = (x + 1, y)
+                    elif direction == DOWN:
+                        next_position = (x, y + 1)
+                    elif direction == LEFT:
+                        next_position = (x - 1, y)
+
+                    if next_position not in visited:
+                        visited.add(next_position)
+                        queue.append(next_position)
+                        parent[next_position] = current
+
+
+        if target not in parent:
+            return []
+
+        path = []
+        current = target
+
+        while current != start:
+            path.append(current)
+            current = parent[current]
+
+        path.reverse()
+        return path
+
+
+    def get_next_position(self) -> tuple[int, int] | None:
+        path = self.find_path()
+
+        if not path:
+            return None
+
+        return path[0]
+
+    def find_distances(self) -> dict[tuple[int, int], int]:
+        start = (self.player.x, self.player.y)
+
+        queue = [start]
+        distance = {start: 0}
+
+        while queue:
+            current = queue.pop(0)
+
+            for direction in [UP, RIGHT, DOWN, LEFT]:
+                if self.grid.can_move(current[0], current[1], direction):
+                    x, y = current
+
+                    if direction == UP:
+                        next_position = (x, y - 1)
+                    elif direction == RIGHT:
+                        next_position = (x + 1, y)
+                    elif direction == DOWN:
+                        next_position = (x, y + 1)
+                    elif direction == LEFT:
+                        next_position = (x - 1, y)
+
+
+                    if next_position not in distance:
+                        distance[next_position] = distance[current] + 1
+                        queue.append(next_position)
+
+        return distance
+
+    def flee(self) -> tuple[int, int] | None:
+        distances = self.find_distances()
+
+        possible_moves = []
+
+        for direction in [UP, RIGHT, DOWN, LEFT]:
+            if self.grid.can_move(self.x, self.y, direction):
+                if direction == UP:
+                    next_position = (self.x, self.y - 1)
+                elif direction == RIGHT:
+                    next_position = (self.x + 1, self.y)
+                elif direction == DOWN:
+                    next_position = (self.x, self.y + 1)
+                elif direction == LEFT:
+                    next_position = (self.x - 1, self.y)
+
+                if next_position in distances:
+                    possible_moves.append(next_position)
+
+        if not possible_moves:
+            return None
+
+        return max(possible_moves, key=lambda position: distances[position])
+
+    def move(self)-> None:
+        if self.is_eaten:
+            return
+        
+        if self.is_edible:
+            next_position = self.flee()
+        else:
+            next_position = self.get_next_position()
+
+        if next_position is not None:
+            old_x, old_y = self.x, self.y
+            new_x, new_y = next_position
+
+            if new_x > old_x:
+                self.direction = RIGHT
+            elif new_x < old_x:
+                self.direction = LEFT
+            elif new_y > old_y:
+                self.direction = DOWN
+            elif new_y < old_y:
+                self.direction = UP
+
+            self.x, self.y = next_position
+
+
+
+    
+        
+                
+            
+                
+
+            
+
+
+
+

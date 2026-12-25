@@ -13,3 +13,13 @@ Responsibility:
 Assigned Developer:
 - P1
 """
+
+
+class Scoring():
+    def __init__(self):
+        self.score = 0
+
+    def add_point(self, points: int) -> None:
+        self.score += points
+
+    
