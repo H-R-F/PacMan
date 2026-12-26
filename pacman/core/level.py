@@ -3,9 +3,9 @@ Level Progression & Timer Manager.
 
 Responsibility:
 - Track progression through multi-level campaign (at least 10 levels).
-- Apply fixed seed for Level 1 (e.g. seed=42) and random seeds for subsequent levels.
+- Apply a fixed seed for Level 1 and random seeds for subsequent levels.
 - Manage countdown timer for each level (level_max_time from config).
-- Determine behavior when timer reaches zero (e.g., life deduction, reset).
+- Determine behavior when the timer reaches zero.
 - Preserve player score and remaining lives when transitioning across levels.
 - Verify when all pacgums are eaten to trigger level victory.
 
@@ -15,6 +15,7 @@ Assigned Developer:
 
 from pacman.maze.adapter import MazeAdapter
 import time
+
 
 class Level:
     def __init__(
@@ -29,7 +30,7 @@ class Level:
             perfect=False,
             seed=seed,
         )
-        
+
         self.grid = self.maze_adapter.grid
         self.entry = self.maze_adapter.entry
         self.exit = self.maze_adapter.exit
@@ -39,7 +40,6 @@ class Level:
         self.time_limit = time_limit
         self.start_time = time.perf_counter()
 
-
-    def is_time_up(self)->bool:
+    def is_time_up(self) -> bool:
         elapsed_time = time.perf_counter() - self.start_time
         return elapsed_time >= self.time_limit

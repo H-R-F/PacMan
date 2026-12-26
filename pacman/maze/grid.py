@@ -14,18 +14,18 @@ Assigned Developer:
 """
 
 
-
 UP = 1
 RIGHT = 2
 DOWN = 4
 LEFT = 8
 
 OPPOSITE = {
-    UP : DOWN,
+    UP: DOWN,
     RIGHT: LEFT,
     DOWN: UP,
     LEFT: RIGHT
 }
+
 
 class Grid:
     def __init__(self, maze: list[list[int]]) -> None:
@@ -41,12 +41,12 @@ class Grid:
             if len(row) != width:
                 raise ValueError("All maze rows must have the same length")
             for cell in row:
-                if type(cell) is not int or not 0 <=  cell <= 15:
+                if type(cell) is not int or not 0 <= cell <= 15:
                     raise ValueError("Invalid maze cell value")
-     
+
         self.maze = maze
 
-    def is_walkable(self, x:int, y:int) -> bool:
+    def is_walkable(self, x: int, y: int) -> bool:
         height = len(self.maze)
         width = len(self.maze[0])
 
@@ -55,13 +55,13 @@ class Grid:
 
         if y < 0 or y >= height:
             return False
-      
+
         if self.maze[y][x] == 15:
             return False
 
         return True
 
-    def can_move(self, x:int, y:int, direction: int) -> bool:
+    def can_move(self, x: int, y: int, direction: int) -> bool:
         if not self.is_walkable(x, y):
             return False
 
@@ -82,8 +82,7 @@ class Grid:
         if not self.is_walkable(next_x, next_y):
             return False
 
-        if self.maze[next_y] [next_x] & OPPOSITE[direction]:
+        if self.maze[next_y][next_x] & OPPOSITE[direction]:
             return False
 
         return True
-        

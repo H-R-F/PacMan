@@ -4,9 +4,9 @@ Player (Pac-Man) Entity Class.
 Responsibility:
 - Handle Pac-Man mechanics:
   * Restrict movement strictly to corridors (prevent walking through walls).
-  * Respond to user input (Arrow keys or WASD) with pre-turn direction buffering.
-  * Maintain remaining lives (starting at configured count, typically 3).
-  * Manage life loss and center-of-maze respawn upon touching a non-edible ghost.
+  * Respond to input (Arrow keys or WASD) with pre-turn direction buffering.
+  * Maintain remaining lives (starting at the configured count).
+  * Respawn at the maze center after touching a non-edible ghost.
   * Animate mouth chomp cycle based on current movement state and direction.
 
 Assigned Developer:
@@ -17,6 +17,7 @@ Assigned Developer:
 from pacman.entities.entity import Entity
 from pacman.maze.grid import Grid
 
+
 class Player(Entity):
     def __init__(
             self,
@@ -25,7 +26,7 @@ class Player(Entity):
             grid: Grid,
             direction: int,
             lives: int = 3
-            ) -> None:
+    ) -> None:
 
         super().__init__(x, y)
         self.grid = grid
@@ -60,9 +61,7 @@ class Player(Entity):
             self.lives -= 1
 
     def respawn(self) -> None:
-      self.x = self.start_x
-      self.y = self.start_y
-      self.direction = 0
-      self.next_direction = 0
-        
-        
+        self.x = self.start_x
+        self.y = self.start_y
+        self.direction = 0
+        self.next_direction = 0

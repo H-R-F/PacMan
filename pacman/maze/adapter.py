@@ -2,15 +2,14 @@
 External A-Maze-ing Package Adapter.
 
 Responsibility:
-- Integrate the external third-party 'A-Maze-ing' package without modifying its code.
-- Enforce the required generator parameter: PERFECT = False (to produce looping corridors).
-- Translate external maze structure (graph, matrix, or custom objects) into internal Grid format.
-- Provide clean fallback / error recovery if external generator fails or crashes.
+- Integrate the third-party 'A-Maze-ing' package without modifying its code.
+- Enforce PERFECT = False to produce looping corridors.
+- Translate external maze structures into the internal Grid format.
+- Report errors if the external generator fails or returns invalid output.
 
 Assigned Developer:
 - P1
 """
-
 
 
 from mazegenerator import MazeGenerator
@@ -18,14 +17,19 @@ from pacman.maze.grid import Grid
 
 
 class MazeAdapter:
-    def __init__(self, size=(15, 15), perfect=False, seed=0):
+    def __init__(
+        self,
+        size: tuple[int, int] = (15, 15),
+        perfect: bool = False,
+        seed: int = 0
+    ) -> None:
         try:
             self.generator = MazeGenerator(
                 size=size,
                 perfect=perfect,
                 seed=seed
             )
-        except (ValueError, TypeError) as error:
+        except Exception as error:
             raise RuntimeError(
                 f"Failed to generate maze with size={size}, seed={seed}"
             ) from error
