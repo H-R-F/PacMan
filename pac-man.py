@@ -10,104 +10,139 @@ Responsibility:
 Assigned Developer:
 - Pair Programming: P1 & P2
 """
+
+"""
+Entry point for the Pac-Man application.
+
+Responsibility:
+- Parse CLI arguments (ensure exactly 1 argument is provided: config.json).
+- Initialize Configuration, Game Engine, Highscore Manager, and GUI Renderer.
+- Start the main game loop and handle clean exit without unhandled exceptions or tracebacks.
+- Gracefully handle any catastrophic errors.
+
+Assigned Developer:
+- Pair Programming: P1 & P2
+"""
+
 import pygame
 
+from pacman.config.loader import ConfigLoader
+from pacman.core.game import Game
 from pacman.highscore.manager import HighscoreManager
-from pacman.ui.assets import (
-    HEIGHT,
-    LIGHT_GRAY,
-    WIDTH,
-    clock,
-    font,
-    font_trailer,
-    screen,
-    sub_background,
-)
-from pacman.ui.screens import show_end_screen
+from pacman.maze.grid import DOWN, LEFT, RIGHT, UP
+from pacman.ui.assets import clock, screen
+from pacman.ui.menu import MainMenu
+from pacman.ui.renderer import GameRenderer
+from pacman.ui.screens import EndScreen, PauseMenu
 
 
-def main():
+class PacMan:
+    """Connect MainMenu, Game backend, GameRenderer, Pause, and End screens."""
+
+    def __init__(self, display: pygame.Surface, app_clock: pygame.time.Clock, highscore_manager: HighscoreManager) -> None:
+        self.screen: pygame.Surface = display
+        self.clock: pygame.time.Clock = app_clock
+        self.highscore_manager: HighscoreManager = highscore_manager
+        self.menu: MainMenu = MainMenu(self.screen, self.clock, self.highscore_manager)
+        self.pause_menu: PauseMenu = PauseMenu(self.screen, self.clock)
+        self.end_screen: EndScreen = EndScreen(self.screen, self.clock, self.highscore_manager)
+
+    def run_game(self) -> str:
+        """Run one game session and return the next app state."""
+        try:
+            config = ConfigLoader().load_config("config.json")
+            game = Game(config)
+        except (RuntimeError, ValueError) as err:
+            print("Failed to start game:", err)
+            return "Menu"
+
+        renderer = GameRenderer(self.screen, self.clock)
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return "Exit"
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_UP or event.key == pygame.K_w:
+                        game.handle_input(UP)
+                    elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
+                        game.handle_input(DOWN)
+                    elif event.key == pygame.K_LEFT or event.key == pygame.K_a:
+                        game.handle_input(LEFT)
+                    elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
+                        game.handle_input(RIGHT)
+                    elif event.key == pygame.K_p or event.key == pygame.K_ESCAPE:
+                        # Capture the active maze before pausing
+                        renderer.draw(game.get_state())
+                        frozen_frame = self.screen.copy()
+                        game.toggle_pause()
+
+                        resumed = False
+                        while True:
+                            pause_choice = self.pause_menu.show_pause_menu(frozen_frame)
+
+                            if pause_choice == "Instructions":
+                                # Check exact method name in menu.py
+                                instr_result = self.menu.show_instructions()
+                                if instr_result == "Exit":
+                                    return "Exit"
+                                # Loops back to PauseMenu with same frozen_frame
+
+                            elif pause_choice == "Resume":
+                                game.toggle_pause()
+                                self.clock.tick(60)
+                                resumed = True
+                                break
+
+                            else:
+                                # "Restart", "Menu", or "Exit"
+                                return pause_choice
+
+                        if resumed:
+                            # Skip leftover keys queued on the frame we paused
+                            break
+
+            try:
+                game.update()
+            except (RuntimeError, ValueError) as err:
+                print("Failed to load next level:", err)
+                return "Menu"
+
+            state = game.get_state()
+            renderer.draw(state)
+            pygame.display.update()
+
+            if state["level_completed"] and not state["game_over"]:
+                result = renderer.show_level_completed(state["level"])
+                if result == "Exit":
+                    return "Exit"
+
+            if state["game_over"]:
+                return self.end_screen.show_end_screen(state["score"], state["game_won"])
+
+            self.clock.tick(60)
+
+    def run(self) -> None:
+        """Route between menu, active gameplay, and highscores until Exit."""
+        state = "Menu"
+        while state != "Exit":
+            if state == "Menu" or state == "Main Menu":
+                state = self.menu.run()
+            elif (state == "Start Game" or state == "Play Again" or state == "Play" or state == "Restart"):
+                state = self.run_game()
+            elif state == "View Highscores":
+                state = self.menu.show_view_highscores()
+            else:
+                state = "Exit"
+
+
+def main() -> None:
+    """Initialize Pygame, launch PacManApp, and shut down cleanly."""
+    pygame.init()
     highscore_manager = HighscoreManager("pacman/highscores.txt")
-    info_font = pygame.font.Font(
-        "pacman/assets/TextFont/Orbitron/static/Orbitron-Regular.ttf", 20
-    )
-
-    CYAN = (0, 230, 255)
-    test_score = 1250
-    last_result = "None yet"
-    running = True
-
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    running = False
-
-                elif event.key == pygame.K_1 or event.key == pygame.K_g:
-                    # Test Game Over (is_victory = False)
-                    last_result = show_end_screen(
-                        screen, clock, highscore_manager, test_score, False
-                    )
-                    print("Game Over returned:", last_result)
-                    if last_result == "Exit":
-                        running = False
-
-                elif event.key == pygame.K_2 or event.key == pygame.K_v:
-                    # Test Victory (is_victory = True)
-                    last_result = show_end_screen(
-                        screen, clock, highscore_manager, test_score, True
-                    )
-                    print("Victory returned:", last_result)
-                    if last_result == "Exit":
-                        running = False
-
-                elif event.key == pygame.K_UP:
-                    test_score = test_score + 100
-
-                elif event.key == pygame.K_DOWN:
-                    test_score = test_score - 100
-                    if test_score < 0:
-                        test_score = 0
-
-        screen.blit(sub_background, (0, 0))
-
-        title_surf = font.render("END SCREEN TESTER", True, "YELLOW")
-        title_rect = title_surf.get_rect(center=(WIDTH // 2, 110))
-        screen.blit(title_surf, title_rect)
-
-        score_surf = info_font.render(
-            "Test score: " + str(test_score), True, CYAN
-        )
-        score_rect = score_surf.get_rect(center=(WIDTH // 2, 220))
-        screen.blit(score_surf, score_rect)
-
-        lines = [
-            "1 or G : Test Game Over Screen",
-            "2 or V : Test Victory Screen",
-            "UP / DOWN : Change Test Score (+100 / -100)",
-            "ESC : Quit",
-        ]
-
-        start_y = 320
-        for i in range(len(lines)):
-            line_surf = info_font.render(lines[i], True, "WHITE")
-            line_rect = line_surf.get_rect(center=(WIDTH // 2, start_y + (i * 50)))
-            screen.blit(line_surf, line_rect)
-
-        status_text = (
-            "Last returned: " + last_result
-            + "   |   Saved scores: " + str(len(highscore_manager.entries))
-        )
-        status_surf = font_trailer.render(status_text, True, LIGHT_GRAY)
-        status_rect = status_surf.get_rect(midbottom=(WIDTH // 2, HEIGHT - 24))
-        screen.blit(status_surf, status_rect)
-
-        pygame.display.update()
-        clock.tick(60)
-
+    app = PacMan(screen, clock, highscore_manager)
+    app.run()
     pygame.quit()
 
 

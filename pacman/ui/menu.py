@@ -102,7 +102,7 @@ class MainMenu:
 
         panel_bg = pygame.Surface(panel_rect.size)
         panel_bg.fill("BLACK")
-        panel_bg.set_alpha(175)
+        panel_bg.set_alpha(50)
 
         # 3. Pre-render either the empty message or the leaderboard table
         draw_items: list[tuple[pygame.Surface, pygame.Rect]] = []
@@ -185,16 +185,12 @@ class MainMenu:
         title_surf = font.render("HOW TO PLAY", True, "YELLOW")
         title_rect = title_surf.get_rect(center=(WIDTH // 2, 75))
 
-        footer_surf = font_trailer.render(
-            "ESC: Back to Menu", True, LIGHT_GRAY
-        )
+        footer_surf = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
         footer_rect = footer_surf.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
 
         panel_width = 760
         panel_height = 560
-        panel_rect = pygame.Rect(
-            (WIDTH - panel_width) // 2, 140, panel_width, panel_height
-        )
+        panel_rect = pygame.Rect((WIDTH - panel_width) // 2, 140, panel_width, panel_height)
 
         panel_bg = pygame.Surface(panel_rect.size)
         panel_bg.fill("BLACK")
@@ -246,10 +242,7 @@ class MainMenu:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return "Exit"
-                if (
-                    event.type == pygame.KEYDOWN
-                    and event.key == pygame.K_ESCAPE
-                ):
+                if (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                     return "Menu"
 
             self.screen.blit(sub_background, (0, 0))
@@ -284,18 +277,19 @@ class MainMenu:
             pygame.display.update()
             self.clock.tick(60)
 
-    def run(self) -> None:
-        """Run the menu navigation state loop until Exit is chosen."""
+    def run(self) -> str:
+        """Run menu navigation until the player starts the game or exits."""
         state = "Menu"
         while state != "Exit":
             if state == "Menu":
                 state = self.show_main_menu()
             elif state == "View Highscores":
                 state = self.show_view_highscores()
-            elif state == "Start Game":
-                state = self.show_game_placeholder()
             elif state == "Instructions":
                 state = self.show_instructions()
+            elif state == "Start Game":
+                return "Start Game"
+        return "Exit"
 
 
 def main() -> None:

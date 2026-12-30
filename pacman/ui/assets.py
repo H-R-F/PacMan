@@ -2,7 +2,7 @@
 Asset & Resource Path Manager.
 
 Responsibility (aelmeski):
-- Resolve correct file paths for fonts, sprites, and sounds.
+- Resolve correct file paths for fonts, entities, and sounds.
 - Ensure compatibility with both standard local runs and PyInstaller frozen bundles
   (handling sys._MEIPASS vs relative directory paths).
 - Gracefully provide fallback placeholder drawing routines if an asset file is missing.
@@ -90,3 +90,12 @@ body_font = pygame.font.Font("pacman/assets/TextFont/Montserrat/static/Montserra
 
 header_font = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Bold.ttf", 22)
 row_font = pygame.font.Font("pacman/assets/TextFont/Montserrat/static/Montserrat-Medium.ttf", 20)
+
+PLAYER_OPEN_PATH = "pacman/assets/entities/pacman_open.jpg"
+PLAYER_CLOSED_PATH = "pacman/assets/entities/pacman_closed.jpg"
+
+GHOST_RED_PATH = "pacman/assets/entities/ghost_red.jpg"
+GHOST_PINK_PATH = "pacman/assets/entities/ghost_pink.jpg"
+GHOST_CYAN_PATH = "pacman/assets/entities/ghost_cyan.jpg"
+GHOST_ORANGE_PATH = "pacman/assets/entities/ghost_orange.jpg"
+GHOST_EDIBLE_PATH = "pacman/assets/entities/ghost_edible.jpg"
