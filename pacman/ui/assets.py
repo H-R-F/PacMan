@@ -42,6 +42,8 @@ sub_background = pygame.transform.smoothscale(raw_sub_background, (WIDTH, HEIGHT
 raw_inst_background = pygame.image.load("pacman/assets/backgrounds/backg_inst.jpg")
 inst_background = pygame.transform.smoothscale(raw_inst_background, (WIDTH, HEIGHT))
 
+
+
 # Colors
 LIGHT_GRAY = (200, 200, 200)
 DARK_GRAY = (60, 60, 60)
@@ -91,6 +93,11 @@ body_font = pygame.font.Font("pacman/assets/TextFont/Montserrat/static/Montserra
 header_font = pygame.font.Font("pacman/assets/TextFont/Orbitron/static/Orbitron-Bold.ttf", 22)
 row_font = pygame.font.Font("pacman/assets/TextFont/Montserrat/static/Montserrat-Medium.ttf", 20)
 
+footer_surf = font_trailer.render("ESC: Back to Menu", True, LIGHT_GRAY)
+footer_rect = footer_surf.get_rect(midbottom=(WIDTH // 2, HEIGHT - 20))
+
+panel_rect = pygame.Rect((WIDTH - PANEL_WIDTH) // 2, 140, PANEL_WIDTH, PANEL_HEIGHT)
+
 PLAYER_OPEN_PATH = "pacman/assets/entities/pacman_open.jpg"
 PLAYER_CLOSED_PATH = "pacman/assets/entities/pacman_closed.jpg"
 
@@ -99,3 +106,9 @@ GHOST_PINK_PATH = "pacman/assets/entities/ghost_pink.jpg"
 GHOST_CYAN_PATH = "pacman/assets/entities/ghost_cyan.jpg"
 GHOST_ORANGE_PATH = "pacman/assets/entities/ghost_orange.jpg"
 GHOST_EDIBLE_PATH = "pacman/assets/entities/ghost_edible.jpg"
+
+def draw_triangle(color: tuple[int, int, int] | str, rect: pygame.Rect) -> None:
+    head = (rect.left - 12, rect.centery)
+    top_corner = (rect.left - 26, rect.centery - 9)
+    bottom_corner = (rect.left - 26, rect.centery + 9)
+    pygame.draw.polygon(screen, color, [head, top_corner, bottom_corner])

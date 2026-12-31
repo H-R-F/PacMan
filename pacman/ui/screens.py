@@ -16,6 +16,7 @@ Responsibility (aelmeski):
 import pygame
 
 from pacman.highscore.manager import HighscoreManager
+from pacman.ui.assets import draw_triangle
 from pacman.ui.assets import *
 
 
@@ -217,7 +218,7 @@ class EndScreen:
                     self.screen.blit(opt_surf, opt_rect)
 
                     if index == selected_index:
-                        self.draw_triangle("YELLOW", opt_rect)
+                        draw_triangle("YELLOW", opt_rect)
 
                 self.screen.blit(menu_footer, menu_footer_rect)
 
@@ -231,13 +232,6 @@ class PauseMenu:
         """Initialize PauseMenu with the display surface and clock."""
         self.screen: pygame.Surface = screen
         self.clock: pygame.time.Clock = clock
-
-    def draw_triangle(self, color: tuple[int, int, int] | str, rect: pygame.Rect) -> None:
-        """Draw the selection triangle cursor to the left of an option."""
-        tip = (rect.left - 12, rect.centery)
-        top_corner = (rect.left - 26, rect.centery - 9)
-        bottom_corner = (rect.left - 26, rect.centery + 9)
-        pygame.draw.polygon(self.screen, color, [tip, top_corner, bottom_corner])
 
     def show_pause_menu(self, frozen_frame: pygame.Surface) -> str:
         """Render the Pause Menu over frozen_frame and return next action."""
@@ -329,7 +323,7 @@ class PauseMenu:
                 self.screen.blit(opt_surf, opt_rect)
 
                 if index == selected_index:
-                    self.draw_triangle("YELLOW", opt_rect)
+                    draw_triangle("YELLOW", opt_rect)
 
             self.screen.blit(footer, footer_rect)
 
