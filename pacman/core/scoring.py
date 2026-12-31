@@ -14,10 +14,3 @@ Assigned Developer:
 - P1
 """
 
-class Scoring():
-    def __init__(self) -> None:
-        self.score = 0
-
-    def add_point(self, points: int) -> None:
-        if points > 0:
-            self.score += points
