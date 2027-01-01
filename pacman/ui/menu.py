@@ -114,15 +114,12 @@ class MainMenu:
             if len(top_score_entries) == 0:
                 self.screen.blit(empty_message_surface, empty_message_rect)
             else:
-                # Column headers
                 self.screen.blit(rank_header_surface, rank_header_rect)
                 self.screen.blit(name_header_surface, name_header_rect)
                 self.screen.blit(score_header_surface, score_header_rect)
 
-                # Divider line under headers
                 pygame.draw.line(self.screen, CYAN, (divider_left_x, header_divider_y), (divider_right_x, header_divider_y), 1)
 
-                # Top 10 score rows
                 for row_index in range(len(top_score_entries)):
                     if row_index >= max_scores_to_show:
                         break
